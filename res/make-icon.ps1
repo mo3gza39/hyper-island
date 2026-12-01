@@ -13,8 +13,18 @@ function New-Frame([int]$s) {
   $g.Dispose(); $bmp
 }
 function PngBytes($bmp) { $ms = [IO.MemoryStream]::new(); $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png); $ms.ToArray() }
+function BmpDibBytes($bmp) {
+  # ICO entries below 256px must be BMP DIBs, not PNG: the resource compiler
+  # rejects PNG data there with RC2176 ("old DIB"). DIB = BMP without the
+  # 14-byte file header, biHeight doubled, plus a zeroed 1bpp AND mask.
+  $ms = [IO.MemoryStream]::new(); $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Bmp); $b = $ms.ToArray()
+  $dib = New-Object byte[] ($b.Length - 14); [Array]::Copy($b, 14, $dib, 0, $dib.Length)
+  $hgt = [BitConverter]::ToInt32($dib, 8); [Array]::Copy([BitConverter]::GetBytes($hgt * 2), 0, $dib, 8, 4)
+  $rowBytes = [int]([Math]::Ceiling($bmp.Width / 32.0) * 4); $mask = New-Object byte[] ($rowBytes * $bmp.Height)
+  $out = [IO.MemoryStream]::new(); $out.Write($dib, 0, $dib.Length); $out.Write($mask, 0, $mask.Length); $out.ToArray()
+}
 $sizes = 16, 32, 48, 256
-$imgs = $sizes | ForEach-Object { ,(PngBytes (New-Frame $_)) }
+$imgs = $sizes | ForEach-Object { $f = New-Frame $_; if ($_ -ge 256) { ,(PngBytes $f) } else { ,(BmpDibBytes $f) } }
 $ms = [IO.MemoryStream]::new(); $w = [IO.BinaryWriter]::new($ms)
 $w.Write([uint16]0); $w.Write([uint16]1); $w.Write([uint16]$sizes.Count)
 $off = 6 + 16 * $sizes.Count

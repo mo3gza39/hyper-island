@@ -31,15 +31,15 @@ FILETIME g_stamp = {};
 
 FILETIME SettingsStamp() {
     WIN32_FILE_ATTRIBUTE_DATA d = {};
-    if (!GetFileAttributesExW(hyper::SettingsPath().c_str(), GetFileExInfoStandard, &d)) return FILETIME{};
+    if (!GetFileAttributesExW(hyperapp::SettingsPath().c_str(), GetFileExInfoStandard, &d)) return FILETIME{};
     return d.ftLastWriteTime;
 }
 void ReloadNow() {
-    if (hyper::LoadSettingsFile()) WhTool_ModSettingsChanged();
+    if (hyperapp::LoadSettingsFile()) WhTool_ModSettingsChanged();
     g_stamp = SettingsStamp();
 }
 void OpenSettingsFile() {
-    const std::wstring arg = L"\"" + hyper::SettingsPath() + L"\"";
+    const std::wstring arg = L"\"" + hyperapp::SettingsPath() + L"\"";
     ShellExecuteW(nullptr, L"open", L"notepad.exe", arg.c_str(), nullptr, SW_SHOWNORMAL);
 }
 bool AutostartEnabled() {
@@ -113,7 +113,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
     // release the audio COM objects that the render thread created.
     const HRESULT hrCo = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
 
-    hyper::LoadSettingsFile();                 // writes settings.ini with defaults on first run
+    hyperapp::LoadSettingsFile();                 // writes settings.ini with defaults on first run
     g_stamp = SettingsStamp();
 
     WNDCLASSEXW wc = {};
@@ -133,7 +133,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
         return 2;
     }
 
-    HANDLE change = FindFirstChangeNotificationW(hyper::DataDir().c_str(), FALSE,
+    HANDLE change = FindFirstChangeNotificationW(hyperapp::DataDir().c_str(), FALSE,
         FILE_NOTIFY_CHANGE_LAST_WRITE | FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_SIZE);
     if (change == INVALID_HANDLE_VALUE) change = nullptr;
 

@@ -15,9 +15,20 @@ jobs:
       - name: Build Release
         run: cmake --build build --config Release
 
+      # Code signing is best-effort: if it fails for any reason the unsigned exe is still uploaded.
+      - name: Sign exe (self-signed, or SIGNING_PFX_BASE64 secret if set)
+        continue-on-error: true
+        shell: pwsh
+        env:
+          SIGNING_PFX_BASE64: ${{ secrets.SIGNING_PFX_BASE64 }}
+          SIGNING_PFX_PASSWORD: ${{ secrets.SIGNING_PFX_PASSWORD }}
+        run: ./tools/sign-ci.ps1 -File build/Release/HyperIslandApp.exe
+
       - name: Upload exe
         uses: actions/upload-artifact@v4
         with:
           name: HyperIslandApp
-          path: build/Release/HyperIslandApp.exe
+          path: |
+            build/Release/HyperIslandApp.exe
+            build/Release/HyperIslandApp.cer
           if-no-files-found: error

@@ -1,5 +1,14 @@
 # CHANGES (original = HyperLand-v2.cpp 2.6.0, 9,652 lines). Original ==WindhawkMod== header, MIT notice and author lines (1-12) are retained.
 
+## Polish pass (2026-12-01): settings, glass isolation, font, motion, logo, signing
+Verification done off-device before pushing: both conversion scripts (PowerShell 7 + Python) run and produce byte-identical output; `main.cpp`/`hyper_shim.h` compile with MinGW (`-Wall -Wextra`, no warnings); the new upstream snippet compiles in isolation; `make-icon.ps1` run under PowerShell and the produced ICO re-parsed against the spec; `sign-ci.ps1` parse-checked (Windows-only cmdlets cannot run here, so the workflow step is `continue-on-error`).
+- **Settings**: the tray menu now has quick settings that write `settings.ini` and apply live: Position, Glass blur / isolation (Clear, Soft, Liquid, Frosted, Strong, Solid), Theme, Size, Bouncy animation, Liquid glass highlights (plus the old items and About). New `hyperapp::SetSetting` does an atomic temp-file replace and keeps every other line untouched.
+- **Blur / isolation**: default `BackdropStyle` is now `$Liquid TintOpacity=0.34 FocusOpacity=0.55` (was `FocusOpacity=0.36`, 0.24 tint) so text stays readable over busy wallpapers; blur radius 28 and saturation unchanged. Existing `settings.ini` files keep their value; pick a level from the tray menu.
+- **Font**: new `FontFamily` key (empty = SF Pro if installed, else Segoe UI Variable / Segoe UI). Edit: `PickInstalledFont` (orig. line 2988) checks it first; applied at next start.
+- **Animation**: spring stiffness 320 -> 380, damping 23/30 -> 25/34 (orig. 9154-9155): same ~7% pop on grow, quicker settle, firmer tuck-in on collapse.
+- **Logo / icons**: new Liquid-Glass tile icon (`tools/gen_icon.py`, Pillow, offline) embedded in `res/make-icon.ps1`, same RC-safe layout (16/32/48 BMP DIB, 256 PNG). In-app vector icons unchanged.
+- **Signing**: `tools/sign-ci.ps1` + a best-effort workflow step. Uses repo secrets `SIGNING_PFX_BASE64` / `SIGNING_PFX_PASSWORD` when present, otherwise a per-run self-signed cert (public `.cer` uploaded beside the exe). Failure never fails the build.
+
 ## Local fixes during assembly (2026-11-30, Muse)
 - `tools/apply-conversion.ps1`: the replacement comment for original line 10 originally read "no winhttp, avrt or pdh" — the word "winhttp" in the script's own inserted text tripped its final forbidden-token scan, so the script could never write its output. Reworded to "no networking libs, avrt or pdh" (same meaning, no forbidden token). No other wording changed.
 - `tools/apply_conversion.py`: faithful Python port of the .ps1 (same line-number assertions, edits, rename counts and forbidden-token scan), used to produce `gen/HyperIslandApp.cpp` on a machine without PowerShell. Verified output: 9,394 lines, 0 forbidden tokens, diff vs upstream confined to the edits listed below (97.0% of upstream lines identical).

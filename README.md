@@ -42,6 +42,12 @@ with line-number assertions, so any upstream change fails loudly instead of
 silently producing a wrong file. (`tools/apply_conversion.py` is an equivalent
 Python port for machines without PowerShell.)
 
+Settings: right-click the tray icon (Position, Glass blur / isolation, Theme, Size, animation, ...) or edit
+`%LOCALAPPDATA%\HyperIslandApp\settings.ini` (extra keys such as `FontFamily`).
+
+Signing: the workflow signs the exe best-effort. Add repo secrets `SIGNING_PFX_BASE64` (+ `SIGNING_PFX_PASSWORD`)
+to use your own certificate; without them a self-signed one is used (the `.cer` is uploaded next to the exe).
+
 GitHub Actions: the `build` workflow builds on `windows-latest` and uploads
 `HyperIslandApp.exe` as an artifact.
 

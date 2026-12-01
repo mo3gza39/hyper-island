@@ -28,7 +28,7 @@ inline constexpr Default kDefaults[] = {
     {L"OffsetX", L"0"},                    {L"OffsetY", L"0"},
     {L"SizeScale", L"1.0"},                {L"AutoDpiScale", L"true"},
     {L"AlwaysOnTop", L"true"},             {L"PillOpacity", L"1.0"},
-    {L"Theme", L"auto"},                   {L"BackdropStyle", L"$Liquid FocusOpacity=0.36"},
+    {L"Theme", L"auto"},                   {L"BackdropStyle", L"$Liquid TintOpacity=0.34 FocusOpacity=0.55"},
     {L"LiquidGlass", L"true"},             {L"SpringBounce", L"true"},
     {L"FocusFullscreen", L"true"},         {L"ClipboardHistory", L"true"},
     {L"AudioFallback", L"true"},           {L"ExpenseCurrency", L""},
@@ -38,6 +38,7 @@ inline constexpr Default kDefaults[] = {
     {L"NotificationPopups", L"true"},      {L"BluetoothPopups", L"true"},
     {L"WifiPopups", L"true"},              {L"WaterGoal", L"8"},
     {L"WaterReminderMinutes", L"90"},
+    {L"FontFamily", L""},
 };
 
 struct CiLess {
@@ -100,6 +101,9 @@ inline void WriteDefaultIni() {   // CREATE_NEW: never overwrites a user's file.
         L"; HyperIslandApp settings (UTF-8). Keys and defaults mirror the Hyper Island 2.6.0 mod.\r\n"
         L"; Saved changes are applied automatically (or tray menu > Reload settings).\r\n"
         L"; Position: top-center | top-left | top-right | bottom-center   Theme: auto | dark | light | adaptive\r\n"
+        L"; Easiest: right-click the tray icon (Glass blur / Position / Theme / Size / Animation).\r\n"
+        L"; BackdropStyle: $Glass|$Translucent|$Liquid|$Frosted|$Acrylic|None + BlurAmount= TintOpacity= FocusOpacity=\r\n"
+        L"; FontFamily: any installed font name (empty = SF Pro if installed, else Segoe UI Variable / Segoe UI).\r\n"
         L"; CalendarIcsUrl, CalendarRefreshMinutes, WeatherCity, WeatherFahrenheit are kept for compatibility but\r\n"
         L"; IGNORED: this build contains no networking code.\r\n[Settings]\r\n";
     for (const Default& d : kDefaults) { t += d.key; t += L"="; t += d.value; t += L"\r\n"; }
@@ -137,6 +141,55 @@ inline bool ParseInt(const std::wstring& raw, int& out) {
     wchar_t* end = nullptr; long v = wcstol(s.c_str(), &end, 10);
     if (end == s.c_str() || *end) return false;
     out = (int)v; return true;
+}
+// Pure text helper (also unit-tested off-device): returns `text` with the first `key=` line replaced by
+// `key=value`, or with that line appended when the key is absent. Keeps every other line byte-for-byte.
+inline std::wstring ReplaceIniKey(const std::wstring& text, const std::wstring& key, const std::wstring& value) {
+    std::wstring out; bool done = false; size_t pos = 0;
+    while (pos < text.size()) {
+        size_t e = text.find(L'\n', pos);
+        const bool hasNl = e != std::wstring::npos;
+        if (!hasNl) e = text.size();
+        std::wstring line = text.substr(pos, e - pos);
+        std::wstring body = line;
+        if (!body.empty() && body.back() == L'\r') body.pop_back();
+        const std::wstring t = Trim(body);
+        const size_t eq = t.find(L'=');
+        if (!done && eq != std::wstring::npos && !t.empty() && t[0] != L';' && t[0] != L'#' && t[0] != L'[' &&
+            _wcsicmp(Trim(t.substr(0, eq)).c_str(), key.c_str()) == 0) {
+            out += key + L"=" + value + (line.size() != body.size() ? L"\r" : L"");
+            done = true;
+        } else out += line;
+        if (hasNl) out += L'\n';
+        pos = e + (hasNl ? 1 : 0);
+    }
+    if (!done) {
+        if (!out.empty() && out.back() != L'\n') out += L"\r\n";
+        out += key + L"=" + value + L"\r\n";
+    }
+    return out;
+}
+// Persists one setting into settings.ini (temp file + replace, so a crash never leaves a half-written file).
+inline bool SetSetting(const std::wstring& key, const std::wstring& value) {
+    const std::wstring p = SettingsPath();
+    if (GetFileAttributesW(p.c_str()) == INVALID_FILE_ATTRIBUTES) WriteDefaultIni();
+    std::wstring text;
+    if (!ReadUtf8File(p, text)) return false;
+    const std::wstring t = ReplaceIniKey(text, key, value);
+    std::string u8(WideCharToMultiByte(CP_UTF8, 0, t.data(), (int)t.size(), nullptr, 0, nullptr, nullptr), '\0');
+    if (u8.empty()) return false;
+    WideCharToMultiByte(CP_UTF8, 0, t.data(), (int)t.size(), &u8[0], (int)u8.size(), nullptr, nullptr);
+    const std::wstring tmp = p + L".tmp";
+    HANDLE h = CreateFileW(tmp.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (h == INVALID_HANDLE_VALUE) return false;
+    DWORD w = 0;
+    const BOOL ok = WriteFile(h, u8.data(), (DWORD)u8.size(), &w, nullptr) && w == (DWORD)u8.size();
+    CloseHandle(h);
+    if (!ok || !MoveFileExW(tmp.c_str(), p.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
+        DeleteFileW(tmp.c_str());
+        return false;
+    }
+    return true;
 }
 } // namespace hyperapp
 

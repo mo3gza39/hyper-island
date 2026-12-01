@@ -64,9 +64,27 @@ def main() -> int:
     ])
     # network: weather thread no longer started
     edit(9446, 9446, "WeatherThreadProc", "WeatherThreadProc", [])
+    # animation: slightly stiffer springs (faster settle, same ~7% grow overshoot, firmer tuck-in on collapse)
+    edit(9154, 9155, "wSpring.Step(dt, 320.0f", "hSpring.Step(dt, 320.0f", [
+        "            wSpring.Step(dt, 380.0f, growW ? 25.0f : 34.0f);",
+        "            hSpring.Step(dt, 380.0f, growH ? 25.0f : 34.0f);",
+    ])
     # MSVC: SDK dispatcherqueue.h takes ABI::Windows::System::IDispatcherQueueController**
     expect(7747, "PDISPATCHERQUEUECONTROLLER")
     L[7746] = L[7746].replace("PDISPATCHERQUEUECONTROLLER*", "ABI::Windows::System::IDispatcherQueueController**")
+    # font: optional user font family (settings.ini FontFamily) wins over SF Pro / Segoe UI Variable when installed
+    edit(2988, 2988, "static std::wstring PickInstalledFont", "PickInstalledFont", [
+        "static std::wstring PickInstalledFont(IDWriteFactory* f, std::initializer_list<const wchar_t*> names) {",
+        "    {   // HyperIslandApp: user-chosen font family (FontFamily in settings.ini), used only when installed",
+        '        PCWSTR custom = Wh_GetStringSetting(L"FontFamily");',
+        '        const std::wstring want = custom ? custom : L"";',
+        "        Wh_FreeStringSetting(custom);",
+        "        ComPtr<IDWriteFontCollection> userColl;",
+        "        UINT32 userIdx = 0; BOOL userFound = FALSE;",
+        "        if (!want.empty() && f && SUCCEEDED(f->GetSystemFontCollection(&userColl)) && userColl &&",
+        "            SUCCEEDED(userColl->FindFamilyName(want.c_str(), &userIdx, &userFound)) && userFound) return want;",
+        "    }",
+    ])
     # network: weather JSON helper + WeatherThreadProc (wttr.in)
     edit(2633, 2682, "Extract a JSON string value", "}", [])
     edit(2601, 2601, "Weather (wttr.in", "WinHTTP", [

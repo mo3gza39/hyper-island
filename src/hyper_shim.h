@@ -17,7 +17,7 @@
 #include <mutex>
 #include <string>
 
-namespace hyper {
+namespace hyperapp {
 
 inline constexpr wchar_t kAppName[] = L"HyperIslandApp";
 
@@ -138,7 +138,7 @@ inline bool ParseInt(const std::wstring& raw, int& out) {
     if (end == s.c_str() || *end) return false;
     out = (int)v; return true;
 }
-} // namespace hyper
+} // namespace hyperapp
 
 // ---- Windhawk API surface used by the mod (call sites unchanged) ----------------------------------
 inline void Wh_Log(PCWSTR fmt, ...) {   // debugger output only; never written to disk
@@ -150,9 +150,9 @@ inline void Wh_Log(PCWSTR fmt, ...) {   // debugger output only; never written t
 }
 inline int Wh_GetIntSetting(PCWSTR name, ...) {
     int v = 0;
-    if (hyper::ParseInt(hyper::Get(name), v)) return v;
-    if (hyper::ParseInt(hyper::DefaultOf(name), v)) return v;
+    if (hyperapp::ParseInt(hyperapp::Get(name), v)) return v;
+    if (hyperapp::ParseInt(hyperapp::DefaultOf(name), v)) return v;
     return 0;
 }
-inline PCWSTR Wh_GetStringSetting(PCWSTR name, ...) { return _wcsdup(hyper::Get(name).c_str()); }
+inline PCWSTR Wh_GetStringSetting(PCWSTR name, ...) { return _wcsdup(hyperapp::Get(name).c_str()); }
 inline void Wh_FreeStringSetting(PCWSTR s) { free((void*)s); }

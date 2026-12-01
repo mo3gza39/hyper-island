@@ -1,0 +1,158 @@
+// hyper_shim.h - Windhawk API shim for the standalone HyperIslandApp build.
+// Part of the conversion of "Hyper Island" 2.6.0 by Tanmay Tiwari (MIT). Original notices are kept
+// in the converted source; see LICENSE and CHANGES.md.
+#pragma once
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <cstdarg>
+#include <cstdio>
+#include <cstdlib>
+#include <cwchar>
+#include <map>
+#include <mutex>
+#include <string>
+
+namespace hyper {
+
+inline constexpr wchar_t kAppName[] = L"HyperIslandApp";
+
+struct Default { const wchar_t* key; const wchar_t* value; };
+// Exactly the keys/defaults of the ==WindhawkModSettings== block (orig. lines 103-277).
+inline constexpr Default kDefaults[] = {
+    {L"Position", L"top-center"},          {L"TargetMonitor", L"0"},
+    {L"OffsetX", L"0"},                    {L"OffsetY", L"0"},
+    {L"SizeScale", L"1.0"},                {L"AutoDpiScale", L"true"},
+    {L"AlwaysOnTop", L"true"},             {L"PillOpacity", L"1.0"},
+    {L"Theme", L"auto"},                   {L"BackdropStyle", L"$Liquid FocusOpacity=0.36"},
+    {L"LiquidGlass", L"true"},             {L"SpringBounce", L"true"},
+    {L"FocusFullscreen", L"true"},         {L"ClipboardHistory", L"true"},
+    {L"AudioFallback", L"true"},           {L"ExpenseCurrency", L""},
+    {L"CalendarIcsUrl", L""},              {L"CalendarRefreshMinutes", L"20"},
+    {L"BrightnessEnabled", L"true"},       {L"WeatherCity", L""},
+    {L"WeatherFahrenheit", L"true"},       {L"CaptureVolumeKeys", L"true"},
+    {L"NotificationPopups", L"true"},      {L"BluetoothPopups", L"true"},
+    {L"WifiPopups", L"true"},              {L"WaterGoal", L"8"},
+    {L"WaterReminderMinutes", L"90"},
+};
+
+struct CiLess {
+    bool operator()(const std::wstring& a, const std::wstring& b) const { return _wcsicmp(a.c_str(), b.c_str()) < 0; }
+};
+using Map = std::map<std::wstring, std::wstring, CiLess>;
+inline std::mutex& Mu() { static std::mutex m; return m; }
+inline Map& Values() { static Map v; return v; }
+
+inline const std::wstring& DataDir() {            // %LOCALAPPDATA%\HyperIslandApp
+    static const std::wstring dir = [] {
+        wchar_t b[MAX_PATH];
+        DWORD n = GetEnvironmentVariableW(L"LOCALAPPDATA", b, MAX_PATH);
+        std::wstring d = (n && n < MAX_PATH) ? std::wstring(b) + L"\\" + kAppName : std::wstring(L".");
+        CreateDirectoryW(d.c_str(), nullptr);
+        return d;
+    }();
+    return dir;
+}
+inline std::wstring SettingsPath() { return DataDir() + L"\\settings.ini"; }
+
+inline std::wstring Trim(const std::wstring& s) {
+    const size_t a = s.find_first_not_of(L" \t\r\n");
+    if (a == std::wstring::npos) return L"";
+    return s.substr(a, s.find_last_not_of(L" \t\r\n") - a + 1);
+}
+inline bool ReadUtf8File(const std::wstring& path, std::wstring& out) {
+    HANDLE h = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                           nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (h == INVALID_HANDLE_VALUE) return false;
+    std::string bytes; char buf[4096]; DWORD n = 0;
+    while (ReadFile(h, buf, sizeof(buf), &n, nullptr) && n) { bytes.append(buf, n); if (bytes.size() > (1u << 20)) break; }
+    CloseHandle(h);
+    out.clear();
+    if (!bytes.empty()) {
+        int wn = MultiByteToWideChar(CP_UTF8, 0, bytes.data(), (int)bytes.size(), nullptr, 0);
+        out.resize(wn > 0 ? (size_t)wn : 0);
+        if (wn > 0) MultiByteToWideChar(CP_UTF8, 0, bytes.data(), (int)bytes.size(), &out[0], wn);
+    }
+    if (!out.empty() && out[0] == 0xFEFF) out.erase(0, 1);
+    return true;
+}
+inline void ParseIni(const std::wstring& text, Map& out) {
+    size_t pos = 0;
+    while (pos <= text.size()) {
+        size_t e = text.find(L'\n', pos);
+        if (e == std::wstring::npos) e = text.size();
+        const std::wstring line = Trim(text.substr(pos, e - pos));
+        pos = e + 1;
+        if (line.empty() || line[0] == L';' || line[0] == L'#' || line[0] == L'[') continue;
+        const size_t eq = line.find(L'=');
+        if (eq == std::wstring::npos) continue;
+        std::wstring v = Trim(line.substr(eq + 1));
+        if (v.size() >= 2 && v.front() == L'"' && v.back() == L'"') v = v.substr(1, v.size() - 2);
+        out[Trim(line.substr(0, eq))] = v;
+    }
+}
+inline void WriteDefaultIni() {   // CREATE_NEW: never overwrites a user's file. Contains settings only.
+    std::wstring t =
+        L"; HyperIslandApp settings (UTF-8). Keys and defaults mirror the Hyper Island 2.6.0 mod.\r\n"
+        L"; Saved changes are applied automatically (or tray menu > Reload settings).\r\n"
+        L"; Position: top-center | top-left | top-right | bottom-center   Theme: auto | dark | light | adaptive\r\n"
+        L"; CalendarIcsUrl, CalendarRefreshMinutes, WeatherCity, WeatherFahrenheit are kept for compatibility but\r\n"
+        L"; IGNORED: this build contains no networking code.\r\n[Settings]\r\n";
+    for (const Default& d : kDefaults) { t += d.key; t += L"="; t += d.value; t += L"\r\n"; }
+    std::string u8(WideCharToMultiByte(CP_UTF8, 0, t.data(), (int)t.size(), nullptr, 0, nullptr, nullptr), '\0');
+    WideCharToMultiByte(CP_UTF8, 0, t.data(), (int)t.size(), &u8[0], (int)u8.size(), nullptr, nullptr);
+    HANDLE h = CreateFileW(SettingsPath().c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (h == INVALID_HANDLE_VALUE) return;
+    DWORD w = 0; WriteFile(h, u8.data(), (DWORD)u8.size(), &w, nullptr); CloseHandle(h);
+}
+// Re-reads settings.ini into memory (creating it with defaults if absent). A failed read keeps old values.
+inline bool LoadSettingsFile() {
+    const std::wstring p = SettingsPath();
+    if (GetFileAttributesW(p.c_str()) == INVALID_FILE_ATTRIBUTES) WriteDefaultIni();
+    std::wstring text; Map m;
+    if (!ReadUtf8File(p, text)) return false;
+    ParseIni(text, m);
+    std::lock_guard<std::mutex> l(Mu());
+    Values().swap(m);
+    return true;
+}
+inline std::wstring DefaultOf(PCWSTR name) {
+    for (const Default& d : kDefaults) if (_wcsicmp(d.key, name) == 0) return d.value;
+    return L"";
+}
+inline std::wstring Get(PCWSTR name) {
+    { std::lock_guard<std::mutex> l(Mu()); auto it = Values().find(name); if (it != Values().end()) return it->second; }
+    return DefaultOf(name);
+}
+inline bool ParseInt(const std::wstring& raw, int& out) {
+    std::wstring s = Trim(raw);
+    for (auto& c : s) c = (wchar_t)towlower(c);
+    if (s == L"true" || s == L"yes" || s == L"on")  { out = 1; return true; }
+    if (s == L"false" || s == L"no" || s == L"off") { out = 0; return true; }
+    if (s.empty()) return false;
+    wchar_t* end = nullptr; long v = wcstol(s.c_str(), &end, 10);
+    if (end == s.c_str() || *end) return false;
+    out = (int)v; return true;
+}
+} // namespace hyper
+
+// ---- Windhawk API surface used by the mod (call sites unchanged) ----------------------------------
+inline void Wh_Log(PCWSTR fmt, ...) {   // debugger output only; never written to disk
+    wchar_t buf[1024];
+    va_list ap; va_start(ap, fmt);
+    _vsnwprintf_s(buf, _countof(buf), _TRUNCATE, fmt, ap);
+    va_end(ap);
+    OutputDebugStringW((std::wstring(L"[HyperIslandApp] ") + buf + L"\n").c_str());
+}
+inline int Wh_GetIntSetting(PCWSTR name, ...) {
+    int v = 0;
+    if (hyper::ParseInt(hyper::Get(name), v)) return v;
+    if (hyper::ParseInt(hyper::DefaultOf(name), v)) return v;
+    return 0;
+}
+inline PCWSTR Wh_GetStringSetting(PCWSTR name, ...) { return _wcsdup(hyper::Get(name).c_str()); }
+inline void Wh_FreeStringSetting(PCWSTR s) { free((void*)s); }

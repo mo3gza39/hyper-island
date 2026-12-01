@@ -1,0 +1,28 @@
+#include <winver.h>
+1 ICON "HyperIslandApp.ico"
+#ifdef HYPER_SPARSE
+1 24 "app.sparse.manifest"
+#else
+1 24 "app.manifest"
+#endif
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 2,6,0,0
+ PRODUCTVERSION 2,6,0,0
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 0
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+BEGIN
+  BLOCK "StringFileInfo" BEGIN BLOCK "040904B0" BEGIN
+    VALUE "CompanyName", "Tanmay Tiwari (original author); standalone host\0"
+    VALUE "FileDescription", "HyperIslandApp - Liquid Glass Dynamic Island (standalone)\0"
+    VALUE "FileVersion", "2.6.0.0\0"
+    VALUE "InternalName", "HyperIslandApp\0"
+    VALUE "OriginalFilename", "HyperIslandApp.exe\0"
+    VALUE "ProductName", "HyperIslandApp\0"
+    VALUE "ProductVersion", "2.6.0\0"
+    VALUE "LegalCopyright", "Copyright (c) Tanmay Tiwari. MIT License - see LICENSE.\0"
+    VALUE "Comments", "Standalone build of the Hyper Island 2.6.0 Windhawk mod. Local-only: no networking code.\0"
+  END END
+  BLOCK "VarFileInfo" BEGIN VALUE "Translation", 0x409, 1200 END
+END

@@ -42,7 +42,7 @@ with line-number assertions, so any upstream change fails loudly instead of
 silently producing a wrong file. (`tools/apply_conversion.py` is an equivalent
 Python port for machines without PowerShell.)
 
-Settings: right-click the tray icon (Position, Glass blur / isolation, Theme, Size, animation, ...) or edit
+Settings: click the tray icon to open the settings window (Position, Glass blur / isolation, Theme, Size, Font, Opacity, toggles), or edit
 `%LOCALAPPDATA%\HyperIslandApp\settings.ini` (extra keys such as `FontFamily`).
 
 Signing: the workflow signs the exe best-effort. Add repo secrets `SIGNING_PFX_BASE64` (+ `SIGNING_PFX_PASSWORD`)

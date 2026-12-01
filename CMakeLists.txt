@@ -35,7 +35,7 @@ target_link_options(HyperIslandApp PRIVATE /MANIFEST:NO /ENTRY:wWinMainCRTStartu
   $<$<CONFIG:Release>:/LTCG /OPT:REF /OPT:ICF>)
 # winhttp, avrt, pdh dropped. dxguid is needed on MSVC for CLSID_D2D1GaussianBlur / CLSID_D2D1ColorMatrix.
 target_link_libraries(HyperIslandApp PRIVATE user32 gdi32 shell32 ole32 oleaut32 advapi32 shcore d2d1 dwrite dwmapi
-  windowscodecs runtimeobject windowsapp setupapi dxva2 iphlpapi winmm coremessaging uuid dxguid)
+  windowscodecs runtimeobject windowsapp setupapi dxva2 iphlpapi winmm coremessaging uuid dxguid comctl32)
 
 if(EXISTS "${CMAKE_SOURCE_DIR}/LICENSE")
   add_custom_command(TARGET HyperIslandApp POST_BUILD

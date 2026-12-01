@@ -1,5 +1,9 @@
 # CHANGES (original = HyperLand-v2.cpp 2.6.0, 9,652 lines). Original ==WindhawkMod== header, MIT notice and author lines (1-12) are retained.
 
+## Siri-style startup + real settings window (2026-12-01, after first CI build)
+- **Startup animation**: the island now starts as a small transparent bead and blooms open on a soft fluid spring (stiffness 150, damping 17, ~one gentle settle) with a slower fade-in; its content fades in as the width opens, for the first 1.6 s only. Normal expand/collapse springs are unchanged. Edits at orig. 8980-8981, 9067, 9074, 9153-9155, 9167, 9261-9263 (all gated on `now < introUntil`).
+- **Settings**: the tray menu no longer has "Open settings file" (it launched an editor/terminal). Left-click the tray icon (or menu > Settings) opens a Windows-style settings window: Position, Glass blur / isolation, Theme, Size, Font (list of installed fonts), Opacity slider, six behavior toggles, Start with Windows. Everything saves to `settings.ini` and applies live. Needs the Common-Controls v6 manifest dependency and comctl32.
+
 ## Polish pass (2026-12-01): settings, glass isolation, font, motion, logo, signing
 Verification done off-device before pushing: both conversion scripts (PowerShell 7 + Python) run and produce byte-identical output; `main.cpp`/`hyper_shim.h` compile with MinGW (`-Wall -Wextra`, no warnings); the new upstream snippet compiles in isolation; `make-icon.ps1` run under PowerShell and the produced ICO re-parsed against the spec; `sign-ci.ps1` parse-checked (Windows-only cmdlets cannot run here, so the workflow step is `continue-on-error`).
 - **Settings**: the tray menu now has quick settings that write `settings.ini` and apply live: Position, Glass blur / isolation (Clear, Soft, Liquid, Frosted, Strong, Solid), Theme, Size, Bouncy animation, Liquid glass highlights (plus the old items and About). New `hyperapp::SetSetting` does an atomic temp-file replace and keeps every other line untouched.

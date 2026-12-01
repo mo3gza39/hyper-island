@@ -10,6 +10,9 @@
 #include <shellapi.h>
 #include <objbase.h>
 #include <cmath>
+#include <commctrl.h>
+#include <set>
+#pragma comment(lib, "comctl32.lib")
 
 // Defined (global scope) at the end of the converted source.
 BOOL WhTool_ModInit();
@@ -24,7 +27,7 @@ constexpr wchar_t kRunKey[]    = L"Software\\Microsoft\\Windows\\CurrentVersion\
 constexpr wchar_t kRunValue[]  = L"HyperIslandApp";
 constexpr UINT WM_TRAY = WM_APP + 0x500;
 constexpr UINT_PTR kReloadTimer = 1;
-enum { IDM_OPEN = 1, IDM_RELOAD, IDM_AUTOSTART, IDM_EXIT };
+enum { IDM_SETTINGS = 1, IDM_ABOUT, IDM_EXIT };
 
 UINT g_wmTaskbarCreated = 0;
 NOTIFYICONDATAW g_nid = {};
@@ -38,10 +41,6 @@ FILETIME SettingsStamp() {
 void ReloadNow() {
     if (hyperapp::LoadSettingsFile()) WhTool_ModSettingsChanged();
     g_stamp = SettingsStamp();
-}
-void OpenSettingsFile() {
-    const std::wstring arg = L"\"" + hyperapp::SettingsPath() + L"\"";
-    ShellExecuteW(nullptr, L"open", L"notepad.exe", arg.c_str(), nullptr, SW_SHOWNORMAL);
 }
 bool AutostartEnabled() {
     return RegGetValueW(HKEY_CURRENT_USER, kRunKey, kRunValue, RRF_RT_REG_SZ, nullptr, nullptr, nullptr) == ERROR_SUCCESS;
@@ -60,28 +59,39 @@ void AddTray(HWND hwnd) {
     g_nid.uCallbackMessage = WM_TRAY;
     g_nid.hIcon = (HICON)LoadImageW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(1), IMAGE_ICON,
                                     GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_SHARED);
-    wcscpy_s(g_nid.szTip, L"HyperIslandApp - right-click for settings");
+    wcscpy_s(g_nid.szTip, L"HyperIslandApp");
     Shell_NotifyIconW(NIM_ADD, &g_nid);
     g_nid.uVersion = NOTIFYICON_VERSION_4;
     Shell_NotifyIconW(NIM_SETVERSION, &g_nid);
 }
-// ---- Quick settings (tray menu). Each choice is written to settings.ini, then applied live. ----------
+// ---- Settings window (Windows-settings style page). Every change is saved to settings.ini and applied live. ----
 struct Choice { const wchar_t* label; const wchar_t* value; };
 constexpr Choice kPositions[] = {{L"Top center", L"top-center"}, {L"Top left", L"top-left"},
                                  {L"Top right", L"top-right"}, {L"Bottom center", L"bottom-center"}};
 // "Glass blur" = how strongly the island isolates what is behind it (blur radius + tint density).
 constexpr Choice kBlurs[] = {
-    {L"Clear glass (light blur)",  L"$Glass TintOpacity=0.30 FocusOpacity=0.50"},
-    {L"Soft (blur 15)",            L"$Translucent TintOpacity=0.18 FocusOpacity=0.42"},
-    {L"Liquid glass (default)",    L"$Liquid TintOpacity=0.34 FocusOpacity=0.55"},
-    {L"Frosted (blur 20)",         L"$Frosted TintOpacity=0.52 FocusOpacity=0.68"},
+    {L"Clear glass (light blur)",   L"$Glass TintOpacity=0.30 FocusOpacity=0.50"},
+    {L"Soft (blur 15)",             L"$Translucent TintOpacity=0.18 FocusOpacity=0.42"},
+    {L"Liquid glass (default)",     L"$Liquid TintOpacity=0.34 FocusOpacity=0.55"},
+    {L"Frosted (blur 20)",          L"$Frosted TintOpacity=0.52 FocusOpacity=0.68"},
     {L"Strong isolation (blur 30)", L"$Acrylic TintOpacity=0.42 FocusOpacity=0.62"},
-    {L"Solid (no blur)",           L"None"}};
+    {L"Solid (no blur)",            L"None"}};
 constexpr Choice kThemes[] = {{L"Auto (follow Windows)", L"auto"}, {L"Dark", L"dark"},
                               {L"Light", L"light"}, {L"Adaptive (follow background)", L"adaptive"}};
 constexpr Choice kSizes[] = {{L"85%", L"0.85"}, {L"100%", L"1.0"}, {L"115%", L"1.15"}, {L"130%", L"1.3"}};
-constexpr UINT IDM_POS = 100, IDM_BLUR = 200, IDM_THEME = 300, IDM_SIZE = 400, IDM_SPRING = 500,
-               IDM_LIQUID = 501, IDM_ABOUT = 502;
+struct Toggle { int id; const wchar_t* label; const wchar_t* key; };
+constexpr int ID_POS = 1001, ID_BLUR = 1002, ID_THEME = 1003, ID_SIZE = 1004, ID_FONT = 1005,
+              ID_OPACITY = 1006, ID_OPLABEL = 1007, ID_AUTOSTART = 1100;
+constexpr Toggle kToggles[] = {
+    {1101, L"Bouncy spring animation",            L"SpringBounce"},
+    {1102, L"Liquid glass highlights",            L"LiquidGlass"},
+    {1103, L"Always on top",                      L"AlwaysOnTop"},
+    {1104, L"Notification popups",                L"NotificationPopups"},
+    {1105, L"Clipboard history (memory only)",    L"ClipboardHistory"},
+    {1106, L"Capture volume keys (skin the OSD)", L"CaptureVolumeKeys"}};
+constexpr wchar_t kSettingsClass[] = L"HyperIslandApp.Settings";
+HWND g_settings = nullptr;
+HFONT g_fontUi = nullptr, g_fontHead = nullptr;
 
 bool SameText(const std::wstring& a, const wchar_t* b) { return _wcsicmp(hyperapp::Trim(a).c_str(), b) == 0; }
 bool SameNumber(const std::wstring& a, const wchar_t* b) { return fabs(_wtof(a.c_str()) - _wtof(b)) < 0.005; }
@@ -90,50 +100,204 @@ bool BoolSetting(const wchar_t* key) {
     if (hyperapp::ParseInt(hyperapp::Get(key), v)) return v != 0;
     return hyperapp::ParseInt(hyperapp::DefaultOf(key), v) && v != 0;
 }
-// Builds a radio-style submenu; the entry equal to the current value is checked.
 template <size_t N>
-HMENU MakeChoiceMenu(const Choice (&items)[N], UINT baseId, const wchar_t* key, bool numeric = false) {
-    HMENU sub = CreatePopupMenu();
-    if (!sub) return nullptr;
+void FillCombo(HWND cb, const Choice (&items)[N], const wchar_t* key, bool numeric) {
     const std::wstring cur = hyperapp::Get(key);
+    int sel = -1;
     for (size_t i = 0; i < N; ++i) {
-        const bool on = numeric ? SameNumber(cur, items[i].value) : SameText(cur, items[i].value);
-        AppendMenuW(sub, MF_STRING | (on ? MF_CHECKED : 0), baseId + (UINT)i, items[i].label);
+        SendMessageW(cb, CB_ADDSTRING, 0, (LPARAM)items[i].label);
+        if (sel < 0 && (numeric ? SameNumber(cur, items[i].value) : SameText(cur, items[i].value))) sel = (int)i;
     }
-    return sub;
+    SendMessageW(cb, CB_SETCURSEL, sel < 0 ? 0 : sel, 0);
 }
 template <size_t N>
-bool ApplyChoice(const Choice (&items)[N], UINT baseId, UINT cmd, const wchar_t* key) {
-    if (cmd < baseId || cmd >= baseId + N) return false;
-    hyperapp::SetSetting(key, items[cmd - baseId].value);
+void ApplyComboChoice(HWND cb, const Choice (&items)[N], const wchar_t* key) {
+    const LRESULT i = SendMessageW(cb, CB_GETCURSEL, 0, 0);
+    if (i < 0 || (size_t)i >= N) return;
+    hyperapp::SetSetting(key, items[i].value);
     ReloadNow();
-    return true;
+}
+int CALLBACK CollectFont(const LOGFONTW* lf, const TEXTMETRICW*, DWORD, LPARAM lp) {
+    if (lf->lfFaceName[0] && lf->lfFaceName[0] != L'@') ((std::set<std::wstring>*)lp)->insert(lf->lfFaceName);
+    return 1;
+}
+void FillFontCombo(HWND cb) {
+    std::set<std::wstring> names;
+    HDC dc = GetDC(nullptr);
+    LOGFONTW lf = {}; lf.lfCharSet = DEFAULT_CHARSET;
+    EnumFontFamiliesExW(dc, &lf, CollectFont, (LPARAM)&names, 0);
+    ReleaseDC(nullptr, dc);
+    SendMessageW(cb, CB_ADDSTRING, 0, (LPARAM)L"(Default: SF Pro / Segoe UI Variable)");
+    for (const std::wstring& n : names) SendMessageW(cb, CB_ADDSTRING, 0, (LPARAM)n.c_str());
+    const std::wstring cur = hyperapp::Trim(hyperapp::Get(L"FontFamily"));
+    LRESULT i = cur.empty() ? 0 : SendMessageW(cb, CB_FINDSTRINGEXACT, (WPARAM)-1, (LPARAM)cur.c_str());
+    SendMessageW(cb, CB_SETCURSEL, i == CB_ERR ? 0 : i, 0);
+}
+void ApplyFont(HWND cb) {
+    const LRESULT i = SendMessageW(cb, CB_GETCURSEL, 0, 0);
+    if (i < 0) return;
+    std::wstring v;
+    if (i > 0) {
+        wchar_t buf[256] = {};
+        SendMessageW(cb, CB_GETLBTEXT, (WPARAM)i, (LPARAM)buf);
+        v = buf;
+    }
+    hyperapp::SetSetting(L"FontFamily", v);
+    ReloadNow();
 }
 void ShowAbout(HWND hwnd) {
     MessageBoxW(hwnd,
         L"HyperIslandApp 2.6.0\n"
         L"Liquid Glass Dynamic Island for Windows - 100% offline (no networking code).\n\n"
-        L"Based on Hyper Island by Tanmay Tiwari (MIT License).\n"
-        L"Settings: right-click the tray icon, or edit settings.ini.",
+        L"Based on Hyper Island by Tanmay Tiwari (MIT License).",
         L"About HyperIslandApp", MB_OK | MB_ICONINFORMATION);
+}
+void UpdateOpacityLabel(HWND wnd) {
+    const int pos = (int)SendDlgItemMessageW(wnd, ID_OPACITY, TBM_GETPOS, 0, 0);
+    wchar_t t[16]; swprintf_s(t, L"%d%%", pos);
+    SetDlgItemTextW(wnd, ID_OPLABEL, t);
+}
+void BuildSettingsControls(HWND wnd) {
+    const UINT dpi = GetDpiForWindow(wnd);
+    auto S = [dpi](int v) { return MulDiv(v, (int)dpi, 96); };
+    NONCLIENTMETRICSW ncm = {}; ncm.cbSize = sizeof(ncm);
+    SystemParametersInfoForDpi(SPI_GETNONCLIENTMETRICS, sizeof(ncm), &ncm, 0, dpi);
+    g_fontUi = CreateFontIndirectW(&ncm.lfMessageFont);
+    LOGFONTW hf = ncm.lfMessageFont; hf.lfWeight = FW_SEMIBOLD; hf.lfHeight = hf.lfHeight * 12 / 10;
+    g_fontHead = CreateFontIndirectW(&hf);
+
+    const int mx = 24, labW = 190, ctlW = 250, rowH = 32;
+    int y = 18;
+    auto make = [&](const wchar_t* cls, const wchar_t* text, DWORD style, int x, int yy, int w, int h, int id, HFONT f) {
+        HWND c = CreateWindowExW(0, cls, text, WS_CHILD | WS_VISIBLE | style, S(x), S(yy), S(w), S(h), wnd,
+                                 (HMENU)(INT_PTR)id, GetModuleHandleW(nullptr), nullptr);
+        if (c) SendMessageW(c, WM_SETFONT, (WPARAM)f, TRUE);
+        return c;
+    };
+    auto header = [&](const wchar_t* t) { make(L"STATIC", t, SS_LEFT, mx, y, labW + ctlW, 26, -1, g_fontHead); y += 34; };
+    auto row = [&](const wchar_t* label, int id, DWORD extra = 0) {
+        make(L"STATIC", label, SS_LEFT, mx, y + 5, labW, 22, -1, g_fontUi);
+        HWND c = make(L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP | extra, mx + labW, y, ctlW, 300, id, g_fontUi);
+        y += rowH + 6;
+        return c;
+    };
+    header(L"Appearance");
+    FillCombo(row(L"Position", ID_POS), kPositions, L"Position", false);
+    FillCombo(row(L"Glass blur / isolation", ID_BLUR), kBlurs, L"BackdropStyle", false);
+    FillCombo(row(L"Theme", ID_THEME), kThemes, L"Theme", false);
+    FillCombo(row(L"Size", ID_SIZE), kSizes, L"SizeScale", true);
+    FillFontCombo(row(L"Font (applies after restart)", ID_FONT));
+    make(L"STATIC", L"Opacity", SS_LEFT, mx, y + 5, labW, 22, -1, g_fontUi);
+    HWND tb = make(TRACKBAR_CLASSW, L"", TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, mx + labW - 4, y, ctlW - 52, 30, ID_OPACITY, g_fontUi);
+    make(L"STATIC", L"100%", SS_RIGHT, mx + labW + ctlW - 46, y + 5, 46, 22, ID_OPLABEL, g_fontUi);
+    if (tb) {
+        SendMessageW(tb, TBM_SETRANGE, TRUE, MAKELPARAM(35, 100));
+        const std::wstring cur = hyperapp::Get(L"PillOpacity");
+        int pct = (int)(_wtof(cur.c_str()) * 100.0 + 0.5);
+        SendMessageW(tb, TBM_SETPOS, TRUE, pct < 35 ? 35 : (pct > 100 ? 100 : pct));
+        UpdateOpacityLabel(wnd);
+    }
+    y += rowH + 14;
+    header(L"Behavior");
+    for (const Toggle& t : kToggles) {
+        HWND c = make(L"BUTTON", t.label, BS_AUTOCHECKBOX | WS_TABSTOP, mx, y, labW + ctlW, 24, t.id, g_fontUi);
+        if (c) SendMessageW(c, BM_SETCHECK, BoolSetting(t.key) ? BST_CHECKED : BST_UNCHECKED, 0);
+        y += 30;
+    }
+    HWND as = make(L"BUTTON", L"Start with Windows", BS_AUTOCHECKBOX | WS_TABSTOP, mx, y, labW + ctlW, 24, ID_AUTOSTART, g_fontUi);
+    if (as) SendMessageW(as, BM_SETCHECK, AutostartEnabled() ? BST_CHECKED : BST_UNCHECKED, 0);
+    y += 40;
+    make(L"STATIC", L"Changes are saved and applied instantly.", SS_LEFT, mx, y + 6, 300, 22, -1, g_fontUi);
+    make(L"BUTTON", L"Close", BS_PUSHBUTTON | WS_TABSTOP, mx + labW + ctlW - 96, y, 96, 30, IDCANCEL, g_fontUi);
+    y += 30 + 20;
+
+    RECT r = {0, 0, S(mx * 2 + labW + ctlW), S(y)};
+    AdjustWindowRectExForDpi(&r, (DWORD)GetWindowLongPtrW(wnd, GWL_STYLE), FALSE, (DWORD)GetWindowLongPtrW(wnd, GWL_EXSTYLE), dpi);
+    const int w = r.right - r.left, h = r.bottom - r.top;
+    MONITORINFO mi = {sizeof(mi)};
+    POINT cur = {}; GetCursorPos(&cur);
+    GetMonitorInfoW(MonitorFromPoint(cur, MONITOR_DEFAULTTOPRIMARY), &mi);
+    SetWindowPos(wnd, nullptr, mi.rcWork.left + ((mi.rcWork.right - mi.rcWork.left) - w) / 2,
+                 mi.rcWork.top + ((mi.rcWork.bottom - mi.rcWork.top) - h) / 2, w, h, SWP_NOZORDER | SWP_NOACTIVATE);
+}
+LRESULT CALLBACK SettingsProc(HWND h, UINT m, WPARAM w, LPARAM l) {
+    switch (m) {
+        case WM_CREATE: BuildSettingsControls(h); return 0;
+        case WM_COMMAND: {
+            const int id = LOWORD(w), code = HIWORD(w);
+            HWND src = (HWND)l;
+            if (id == IDCANCEL) { DestroyWindow(h); return 0; }
+            if (code == CBN_SELCHANGE && src) {
+                switch (id) {
+                    case ID_POS:   ApplyComboChoice(src, kPositions, L"Position"); break;
+                    case ID_BLUR:  ApplyComboChoice(src, kBlurs, L"BackdropStyle"); break;
+                    case ID_THEME: ApplyComboChoice(src, kThemes, L"Theme"); break;
+                    case ID_SIZE:  ApplyComboChoice(src, kSizes, L"SizeScale"); break;
+                    case ID_FONT:  ApplyFont(src); break;
+                }
+                return 0;
+            }
+            if (code == BN_CLICKED && src) {
+                const bool on = SendMessageW(src, BM_GETCHECK, 0, 0) == BST_CHECKED;
+                if (id == ID_AUTOSTART) { SetAutostart(on); return 0; }
+                for (const Toggle& t : kToggles)
+                    if (t.id == id) { hyperapp::SetSetting(t.key, on ? L"true" : L"false"); ReloadNow(); break; }
+                return 0;
+            }
+            break;
+        }
+        case WM_HSCROLL:
+            if ((HWND)l == GetDlgItem(h, ID_OPACITY)) {
+                UpdateOpacityLabel(h);
+                if (LOWORD(w) != TB_THUMBTRACK) {   // while dragging only the label moves; apply on release / key
+                    const int pos = (int)SendDlgItemMessageW(h, ID_OPACITY, TBM_GETPOS, 0, 0);
+                    wchar_t v[16]; swprintf_s(v, L"%.2f", pos / 100.0);
+                    hyperapp::SetSetting(L"PillOpacity", v);
+                    ReloadNow();
+                }
+                return 0;
+            }
+            break;
+        case WM_DESTROY:
+            g_settings = nullptr;
+            if (g_fontUi) { DeleteObject(g_fontUi); g_fontUi = nullptr; }
+            if (g_fontHead) { DeleteObject(g_fontHead); g_fontHead = nullptr; }
+            return 0;
+    }
+    return DefWindowProcW(h, m, w, l);
+}
+void OpenSettings() {
+    if (g_settings) {
+        ShowWindow(g_settings, SW_RESTORE);
+        SetForegroundWindow(g_settings);
+        return;
+    }
+    HINSTANCE inst = GetModuleHandleW(nullptr);
+    static bool registered = false;
+    if (!registered) {
+        INITCOMMONCONTROLSEX icc = {sizeof(icc), ICC_BAR_CLASSES};
+        InitCommonControlsEx(&icc);
+        WNDCLASSEXW wc = {};
+        wc.cbSize = sizeof(wc); wc.lpfnWndProc = SettingsProc; wc.hInstance = inst; wc.lpszClassName = kSettingsClass;
+        wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+        wc.hbrBackground = (HBRUSH)(COLOR_BTNFACE + 1);
+        wc.hIcon = (HICON)LoadImageW(inst, MAKEINTRESOURCEW(1), IMAGE_ICON, GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON), LR_SHARED);
+        wc.hIconSm = (HICON)LoadImageW(inst, MAKEINTRESOURCEW(1), IMAGE_ICON, GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_SHARED);
+        if (!RegisterClassExW(&wc)) return;
+        registered = true;
+    }
+    g_settings = CreateWindowExW(WS_EX_CONTROLPARENT, kSettingsClass, L"HyperIslandApp Settings",
+                                 WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX,
+                                 CW_USEDEFAULT, CW_USEDEFAULT, 520, 640, nullptr, nullptr, inst, nullptr);
+    if (!g_settings) return;
+    ShowWindow(g_settings, SW_SHOW);
+    SetForegroundWindow(g_settings);
 }
 void ShowMenu(HWND hwnd) {
     HMENU m = CreatePopupMenu();
     if (!m) return;
-    HMENU pos = MakeChoiceMenu(kPositions, IDM_POS, L"Position");
-    HMENU blur = MakeChoiceMenu(kBlurs, IDM_BLUR, L"BackdropStyle");
-    HMENU theme = MakeChoiceMenu(kThemes, IDM_THEME, L"Theme");
-    HMENU size = MakeChoiceMenu(kSizes, IDM_SIZE, L"SizeScale", true);
-    if (pos)   AppendMenuW(m, MF_POPUP, (UINT_PTR)pos, L"Position");
-    if (blur)  AppendMenuW(m, MF_POPUP, (UINT_PTR)blur, L"Glass blur / isolation");
-    if (theme) AppendMenuW(m, MF_POPUP, (UINT_PTR)theme, L"Theme");
-    if (size)  AppendMenuW(m, MF_POPUP, (UINT_PTR)size, L"Size");
-    AppendMenuW(m, MF_STRING | (BoolSetting(L"SpringBounce") ? MF_CHECKED : 0), IDM_SPRING, L"Bouncy animation");
-    AppendMenuW(m, MF_STRING | (BoolSetting(L"LiquidGlass") ? MF_CHECKED : 0), IDM_LIQUID, L"Liquid glass highlights");
-    AppendMenuW(m, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(m, MF_STRING, IDM_OPEN, L"Open settings file (more options)");
-    AppendMenuW(m, MF_STRING, IDM_RELOAD, L"Reload settings");
-    AppendMenuW(m, MF_STRING | (AutostartEnabled() ? MF_CHECKED : 0), IDM_AUTOSTART, L"Start with Windows");
+    AppendMenuW(m, MF_STRING, IDM_SETTINGS, L"Settings");
+    SetMenuDefaultItem(m, IDM_SETTINGS, FALSE);
     AppendMenuW(m, MF_STRING, IDM_ABOUT, L"About");
     AppendMenuW(m, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(m, MF_STRING, IDM_EXIT, L"Exit");
@@ -141,15 +305,9 @@ void ShowMenu(HWND hwnd) {
     SetForegroundWindow(hwnd);
     const UINT cmd = TrackPopupMenu(m, TPM_RETURNCMD | TPM_RIGHTBUTTON, pt.x, pt.y, 0, hwnd, nullptr);
     PostMessageW(hwnd, WM_NULL, 0, 0);
-    DestroyMenu(m);   // also destroys the attached submenus
-    if (ApplyChoice(kPositions, IDM_POS, cmd, L"Position") || ApplyChoice(kBlurs, IDM_BLUR, cmd, L"BackdropStyle") ||
-        ApplyChoice(kThemes, IDM_THEME, cmd, L"Theme") || ApplyChoice(kSizes, IDM_SIZE, cmd, L"SizeScale")) return;
+    DestroyMenu(m);
     switch (cmd) {
-        case IDM_SPRING: hyperapp::SetSetting(L"SpringBounce", BoolSetting(L"SpringBounce") ? L"false" : L"true"); ReloadNow(); break;
-        case IDM_LIQUID: hyperapp::SetSetting(L"LiquidGlass", BoolSetting(L"LiquidGlass") ? L"false" : L"true"); ReloadNow(); break;
-        case IDM_OPEN: OpenSettingsFile(); break;
-        case IDM_RELOAD: ReloadNow(); break;
-        case IDM_AUTOSTART: SetAutostart(!AutostartEnabled()); break;
+        case IDM_SETTINGS: OpenSettings(); break;
         case IDM_ABOUT: ShowAbout(hwnd); break;
         case IDM_EXIT: PostQuitMessage(0); break;
     }
@@ -158,7 +316,10 @@ LRESULT CALLBACK TrayProc(HWND h, UINT m, WPARAM w, LPARAM l) {
     if (g_wmTaskbarCreated && m == g_wmTaskbarCreated) { AddTray(h); return 0; }
     switch (m) {
         case WM_TRAY:
-            switch (LOWORD(l)) { case WM_CONTEXTMENU: case WM_RBUTTONUP: case NIN_SELECT: case NIN_KEYSELECT: ShowMenu(h); }
+            switch (LOWORD(l)) {
+                case WM_CONTEXTMENU: case WM_RBUTTONUP: ShowMenu(h); break;      // right click: menu
+                case NIN_SELECT: case NIN_KEYSELECT: case WM_LBUTTONUP: OpenSettings(); break;   // left click: settings window
+            }
             return 0;
         case WM_TIMER:
             if (w == kReloadTimer) {
@@ -219,11 +380,13 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
         MSG msg;
         while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
             if (msg.message == WM_QUIT) { exitCode = (int)msg.wParam; run = false; break; }
+            if (g_settings && IsDialogMessageW(g_settings, &msg)) continue;   // Tab / Esc in the settings window
             TranslateMessage(&msg); DispatchMessageW(&msg);
         }
     }
 
     // ---- Exit path ----
+    if (g_settings) DestroyWindow(g_settings);
     KillTimer(hwnd, kReloadTimer);
     Shell_NotifyIconW(NIM_DELETE, &g_nid);
     if (change) FindCloseChangeNotification(change);

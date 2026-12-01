@@ -64,10 +64,42 @@ def main() -> int:
     ])
     # network: weather thread no longer started
     edit(9446, 9446, "WeatherThreadProc", "WeatherThreadProc", [])
-    # animation: slightly stiffer springs (faster settle, same ~7% grow overshoot, firmer tuck-in on collapse)
-    edit(9154, 9155, "wSpring.Step(dt, 320.0f", "hSpring.Step(dt, 320.0f", [
+    # animation: Siri-like startup bloom. Safe because all edits below only add an "intro window" (now < introUntil).
+    edit(9261, 9263, "const float headroom = s.springBounce", "int tgtH = ", [
+        "            const bool roomy = s.springBounce || now < introUntil;  // room for spring overshoot",
+        "            const float headroom = roomy ? 1.12f : 1.0f;",
+        "            int tgtW = (int)std::ceil(wSpring.target * headroom) + (roomy ? 4 : 0);",
+        "            int tgtH = (int)std::ceil(hSpring.target * headroom) + (roomy ? 4 : 0);",
+    ])
+    edit(9167, 9167, "float contentAlpha = tb * tb", "smoothstep, delayed", [
+        "        float contentAlpha = tb * tb * (3.0f - 2.0f * tb);  // smoothstep, delayed",
+        "        if (now < introUntil) {  // startup bloom: content fades in as the width opens up, not as the height does",
+        "            float tw = Clamp((wSpring.value - 34.0f) / std::max(1.0f, wSpring.target - 34.0f), 0.0f, 1.0f);",
+        "            tw = Clamp((tw - 0.35f) / 0.65f, 0.0f, 1.0f);",
+        "            contentAlpha = tw * tw * (3.0f - 2.0f * tw);",
+        "        }",
+    ])
+    # animation: springs -- Siri-like soft bloom on first appearance; stiffer/quicker springs afterwards
+    edit(9153, 9155, "if (s.springBounce) {", "hSpring.Step(dt, 320.0f", [
+        "        if (now < introUntil) {  // Siri-like bloom on first appearance: soft, fluid, one gentle settle",
+        "            wSpring.Step(dt, 150.0f, 17.0f);",
+        "            hSpring.Step(dt, 150.0f, 17.0f);",
+        "        } else if (s.springBounce) {",
         "            wSpring.Step(dt, 380.0f, growW ? 25.0f : 34.0f);",
         "            hSpring.Step(dt, 380.0f, growH ? 25.0f : 34.0f);",
+    ])
+    edit(9074, 9074, "hideT += (target - hideT)", "~300-400ms fade", [
+        "            hideT += (target - hideT) * (1.0f - std::exp(-dt / (now < introUntil ? 0.2f : 0.12f)));  // ~300-400ms fade",
+    ])
+    # startup: begin fully hidden so the bloom also fades in
+    edit(9067, 9067, "static float hideT = 0.0f", "fully hidden", [
+        "        static float hideT = 1.0f;        // 0 = fully visible, 1 = fully hidden (starts hidden: startup bloom fades in)",
+    ])
+    # startup: the island starts as a small round bead, fully transparent, and blooms open
+    edit(8980, 8981, "wSpring.Reset(180.0f)", "hSpring.Reset(40.0f)", [
+        "    wSpring.Reset(34.0f);",
+        "    hSpring.Reset(34.0f);",
+        "    const double introUntil = NowSeconds() + 1.6;  // Siri-like bloom window",
     ])
     # MSVC: SDK dispatcherqueue.h takes ABI::Windows::System::IDispatcherQueueController**
     expect(7747, "PDISPATCHERQUEUECONTROLLER")

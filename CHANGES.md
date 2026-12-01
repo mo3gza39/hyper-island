@@ -1,5 +1,9 @@
 # CHANGES (original = HyperLand-v2.cpp 2.6.0, 9,652 lines). Original ==WindhawkMod== header, MIT notice and author lines (1-12) are retained.
 
+## Motion retune from a screen recording + signature in Settings (2026-12-01)
+- The recording showed the 380/25 springs morphing pill -> panel in about two frames, and the real-blur companion window (composited separately from the layered window) lagging behind as a ghost rounded rect / sliver. Springs are now softer and slower: grow 170 / 19.5 (about 3% settle, ~0.4 s), shrink 170 / 26 (no bounce); startup bloom unchanged (150 / 17). Slower motion also shrinks the blur/panel desync.
+- Settings window: new "About and signature" section showing the exe's Authenticode signer (read locally with CryptQueryObject, no revocation/network lookups; "not signed" when unsigned) plus version and credit. Links crypt32.
+
 ## Siri-style startup + real settings window (2026-12-01, after first CI build)
 - **Startup animation**: the island now starts as a small transparent bead and blooms open on a soft fluid spring (stiffness 150, damping 17, ~one gentle settle) with a slower fade-in; its content fades in as the width opens, for the first 1.6 s only. Normal expand/collapse springs are unchanged. Edits at orig. 8980-8981, 9067, 9074, 9153-9155, 9167, 9261-9263 (all gated on `now < introUntil`).
 - **Settings**: the tray menu no longer has "Open settings file" (it launched an editor/terminal). Left-click the tray icon (or menu > Settings) opens a Windows-style settings window: Position, Glass blur / isolation, Theme, Size, Font (list of installed fonts), Opacity slider, six behavior toggles, Start with Windows. Everything saves to `settings.ini` and applies live. Needs the Common-Controls v6 manifest dependency and comctl32.

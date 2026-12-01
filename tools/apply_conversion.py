@@ -85,8 +85,8 @@ def main() -> int:
         "            wSpring.Step(dt, 150.0f, 17.0f);",
         "            hSpring.Step(dt, 150.0f, 17.0f);",
         "        } else if (s.springBounce) {",
-        "            wSpring.Step(dt, 380.0f, growW ? 25.0f : 34.0f);",
-        "            hSpring.Step(dt, 380.0f, growH ? 25.0f : 34.0f);",
+        "            wSpring.Step(dt, 170.0f, growW ? 19.5f : 26.0f);",
+        "            hSpring.Step(dt, 170.0f, growH ? 19.5f : 26.0f);",
     ])
     edit(9074, 9074, "hideT += (target - hideT)", "~300-400ms fade", [
         "            hideT += (target - hideT) * (1.0f - std::exp(-dt / (now < introUntil ? 0.2f : 0.12f)));  // ~300-400ms fade",

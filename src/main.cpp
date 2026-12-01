@@ -10,9 +10,12 @@
 #include <shellapi.h>
 #include <objbase.h>
 #include <cmath>
+#include <wincrypt.h>
 #include <commctrl.h>
+#include <vector>
 #include <set>
 #pragma comment(lib, "comctl32.lib")
+#pragma comment(lib, "crypt32.lib")
 
 // Defined (global scope) at the end of the converted source.
 BOOL WhTool_ModInit();
@@ -152,6 +155,36 @@ void ShowAbout(HWND hwnd) {
         L"Based on Hyper Island by Tanmay Tiwari (MIT License).",
         L"About HyperIslandApp", MB_OK | MB_ICONINFORMATION);
 }
+// Reads the signer's display name from the exe's embedded Authenticode signature. Purely local (no revocation or
+// network lookups); empty when the file is unsigned.
+std::wstring SignerName() {
+    wchar_t path[MAX_PATH * 2] = {};
+    GetModuleFileNameW(nullptr, path, ARRAYSIZE(path));
+    HCERTSTORE store = nullptr; HCRYPTMSG msg = nullptr; DWORD enc = 0, ct = 0, fmt = 0;
+    if (!CryptQueryObject(CERT_QUERY_OBJECT_FILE, path, CERT_QUERY_CONTENT_FLAG_PKCS7_SIGNED_EMBED,
+                          CERT_QUERY_FORMAT_FLAG_BINARY, 0, &enc, &ct, &fmt, &store, &msg, nullptr)) return L"";
+    std::wstring name;
+    DWORD sz = 0;
+    if (CryptMsgGetParam(msg, CMSG_SIGNER_INFO_PARAM, 0, nullptr, &sz) && sz) {
+        std::vector<BYTE> buf(sz);
+        if (CryptMsgGetParam(msg, CMSG_SIGNER_INFO_PARAM, 0, buf.data(), &sz)) {
+            const CMSG_SIGNER_INFO* si = (const CMSG_SIGNER_INFO*)buf.data();
+            CERT_INFO ci = {};
+            ci.Issuer = si->Issuer; ci.SerialNumber = si->SerialNumber;
+            PCCERT_CONTEXT cc = CertFindCertificateInStore(store, X509_ASN_ENCODING | PKCS_7_ASN_ENCODING, 0,
+                                                           CERT_FIND_SUBJECT_CERT, &ci, nullptr);
+            if (cc) {
+                wchar_t n[256] = {};
+                CertGetNameStringW(cc, CERT_NAME_SIMPLE_DISPLAY_TYPE, 0, nullptr, n, ARRAYSIZE(n));
+                name = n;
+                CertFreeCertificateContext(cc);
+            }
+        }
+    }
+    if (store) CertCloseStore(store, 0);
+    if (msg) CryptMsgClose(msg);
+    return name;
+}
 void UpdateOpacityLabel(HWND wnd) {
     const int pos = (int)SendDlgItemMessageW(wnd, ID_OPACITY, TBM_GETPOS, 0, 0);
     wchar_t t[16]; swprintf_s(t, L"%d%%", pos);
@@ -207,6 +240,15 @@ void BuildSettingsControls(HWND wnd) {
     HWND as = make(L"BUTTON", L"Start with Windows", BS_AUTOCHECKBOX | WS_TABSTOP, mx, y, labW + ctlW, 24, ID_AUTOSTART, g_fontUi);
     if (as) SendMessageW(as, BM_SETCHECK, AutostartEnabled() ? BST_CHECKED : BST_UNCHECKED, 0);
     y += 40;
+    header(L"About and signature");
+    {
+        const std::wstring signer = SignerName();
+        const std::wstring sig = signer.empty() ? std::wstring(L"Digital signature: not signed (unsigned build)")
+                                                : L"Digital signature: signed by " + signer;
+        make(L"STATIC", sig.c_str(), SS_LEFT, mx, y, labW + ctlW, 22, -1, g_fontUi); y += 26;
+        make(L"STATIC", L"HyperIslandApp 2.6.0 - 100% offline, no networking code", SS_LEFT, mx, y, labW + ctlW, 22, -1, g_fontUi); y += 26;
+        make(L"STATIC", L"Based on Hyper Island by Tanmay Tiwari (MIT License)", SS_LEFT, mx, y, labW + ctlW, 22, -1, g_fontUi); y += 36;
+    }
     make(L"STATIC", L"Changes are saved and applied instantly.", SS_LEFT, mx, y + 6, 300, 22, -1, g_fontUi);
     make(L"BUTTON", L"Close", BS_PUSHBUTTON | WS_TABSTOP, mx + labW + ctlW - 96, y, 96, 30, IDCANCEL, g_fontUi);
     y += 30 + 20;

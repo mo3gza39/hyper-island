@@ -39,6 +39,9 @@ Remaining *local* network-adjacent APIs, deliberately kept because they are feat
 Applied: (1) 363-372 mingw IAudioMeterInformation stub removed (SDK defines it); GUID via __uuidof. (2) 7747 `PDISPATCHERQUEUECONTROLLER*` (mingw name) -> `ABI::Windows::System::IDispatcherQueueController**`, `<windows.system.h>` before `<dispatcherqueue.h>` (311). (3) -l flags -> CMake libs, plus `dxguid` (d2d1effects.h CLSIDs). (4) /utf-8 (emoji/Unicode literals), /std:c++20, /permissive-. (5) boilerplate using `WINBOOL` and designated-init STARTUPINFO is gone with B.
 Unverified (not compiled): hand-declared effect-interop interfaces and `winrt::impl::guid_v` specializations (420-506) are kept; if MSVC reports C2766, delete the matching specialization (the SDK/__uuidof already supplies it). If /permissive- complains, drop it.
 
+## First CI build fix (2026-12-01, run #2)
+The shim namespace was renamed `hyper` -> `hyperapp` (hyper_shim.h + main.cpp, 8 references). Reason: the Windows SDK headers typedef `hyper` as `__int64` (MIDL base type), so `namespace hyper` and every `hyper::` lookup misparsed — the whole C2144/C2039/C2660 cascade in main.cpp and hyper_shim.h traced back to that single collision at `namespace hyper` (hyper_shim.h line 20). Configure and the conversion step had already passed; the generated file compiled with only a C4244 warning.
+
 ## D/E/F. Shell, build, signing
 Tray (Open settings file / Reload settings / Start with Windows [HKCU Run, off by default] / Exit), FindFirstChangeNotification + 250 ms debounce + timestamp compare on settings.ini, single-instance mutex, PerMonitorV2 manifest, VERSIONINFO, generated icon, CMake (/MT, /utf-8, Release), post-build networking-import check, sign.ps1 (non-exportable key, no password, timestamp).
 

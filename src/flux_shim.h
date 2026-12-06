@@ -1,6 +1,6 @@
-// hyper_shim.h - Windhawk API shim for the standalone HyperIslandApp build.
-// Part of the conversion of "Hyper Island" 2.6.0 by Tanmay Tiwari (MIT). Original notices are kept
-// in the converted source; see LICENSE and CHANGES.md.
+// flux_shim.h - settings.ini storage + the small logging/settings API the island code calls
+// (Wh_Log / Wh_GetIntSetting / Wh_GetStringSetting keep their original names so call sites stay as-is).
+// Flux Island is derived from "Hyper Island" 2.6.0 by Tanmay Tiwari (MIT); see LICENSE and CHANGES.md.
 #pragma once
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -17,12 +17,13 @@
 #include <mutex>
 #include <string>
 
-namespace hyperapp {
+namespace flux {
 
-inline constexpr wchar_t kAppName[] = L"HyperIslandApp";
+inline constexpr wchar_t kAppName[] = L"FluxIsland";
+inline constexpr wchar_t kLegacyDirName[] = L"HyperIslandApp";   // data folder of the previous builds
 
 struct Default { const wchar_t* key; const wchar_t* value; };
-// Exactly the keys/defaults of the ==WindhawkModSettings== block (orig. lines 103-277).
+// Every settings key with its default (written to a fresh settings.ini on first run).
 inline constexpr Default kDefaults[] = {
     {L"Position", L"top-center"},          {L"TargetMonitor", L"0"},
     {L"OffsetX", L"0"},                    {L"OffsetY", L"0"},
@@ -30,11 +31,10 @@ inline constexpr Default kDefaults[] = {
     {L"AlwaysOnTop", L"true"},             {L"PillOpacity", L"1.0"},
     {L"Theme", L"auto"},                   {L"BackdropStyle", L"$Liquid TintOpacity=0.34 FocusOpacity=0.55"},
     {L"LiquidGlass", L"true"},             {L"SpringBounce", L"true"},
+    {L"SiriGlow", L"true"},
     {L"FocusFullscreen", L"true"},         {L"ClipboardHistory", L"true"},
     {L"AudioFallback", L"true"},           {L"ExpenseCurrency", L""},
-    {L"CalendarIcsUrl", L""},              {L"CalendarRefreshMinutes", L"20"},
-    {L"BrightnessEnabled", L"true"},       {L"WeatherCity", L""},
-    {L"WeatherFahrenheit", L"true"},       {L"CaptureVolumeKeys", L"true"},
+    {L"BrightnessEnabled", L"true"},       {L"CaptureVolumeKeys", L"true"},
     {L"NotificationPopups", L"true"},      {L"BluetoothPopups", L"true"},
     {L"WifiPopups", L"true"},              {L"WaterGoal", L"8"},
     {L"WaterReminderMinutes", L"90"},
@@ -48,17 +48,23 @@ using Map = std::map<std::wstring, std::wstring, CiLess>;
 inline std::mutex& Mu() { static std::mutex m; return m; }
 inline Map& Values() { static Map v; return v; }
 
-inline const std::wstring& DataDir() {            // %LOCALAPPDATA%\HyperIslandApp
+inline const std::wstring& DataDir() {            // %LOCALAPPDATA%\FluxIsland
     static const std::wstring dir = [] {
         wchar_t b[MAX_PATH];
         DWORD n = GetEnvironmentVariableW(L"LOCALAPPDATA", b, MAX_PATH);
-        std::wstring d = (n && n < MAX_PATH) ? std::wstring(b) + L"\\" + kAppName : std::wstring(L".");
+        if (!n || n >= MAX_PATH) return std::wstring(L".");
+        const std::wstring root(b);
+        std::wstring d = root + L"\\" + kAppName;
+        // First run after the rename: adopt the old HyperIslandApp folder (settings, tasks, notes, ...).
+        if (GetFileAttributesW(d.c_str()) == INVALID_FILE_ATTRIBUTES)
+            MoveFileExW((root + L"\\" + kLegacyDirName).c_str(), d.c_str(), 0);
         CreateDirectoryW(d.c_str(), nullptr);
         return d;
     }();
     return dir;
 }
-inline std::wstring SettingsPath() { return DataDir() + L"\\settings.ini"; }
+inline std::wstring DataFile(const wchar_t* name) { return DataDir() + L"\\" + name; }
+inline std::wstring SettingsPath() { return DataFile(L"settings.ini"); }
 
 inline std::wstring Trim(const std::wstring& s) {
     const size_t a = s.find_first_not_of(L" \t\r\n");
@@ -98,14 +104,12 @@ inline void ParseIni(const std::wstring& text, Map& out) {
 }
 inline void WriteDefaultIni() {   // CREATE_NEW: never overwrites a user's file. Contains settings only.
     std::wstring t =
-        L"; HyperIslandApp settings (UTF-8). Keys and defaults mirror the Hyper Island 2.6.0 mod.\r\n"
-        L"; Saved changes are applied automatically (or tray menu > Reload settings).\r\n"
+        L"; Flux Island settings (UTF-8). Saved changes are applied automatically.\r\n"
+        L"; Easiest: click the tray icon to open the Settings window.\r\n"
         L"; Position: top-center | top-left | top-right | bottom-center   Theme: auto | dark | light | adaptive\r\n"
-        L"; Easiest: right-click the tray icon (Glass blur / Position / Theme / Size / Animation).\r\n"
         L"; BackdropStyle: $Glass|$Translucent|$Liquid|$Frosted|$Acrylic|None + BlurAmount= TintOpacity= FocusOpacity=\r\n"
         L"; FontFamily: any installed font name (empty = SF Pro if installed, else Segoe UI Variable / Segoe UI).\r\n"
-        L"; CalendarIcsUrl, CalendarRefreshMinutes, WeatherCity, WeatherFahrenheit are kept for compatibility but\r\n"
-        L"; IGNORED: this build contains no networking code.\r\n[Settings]\r\n";
+        L"[Settings]\r\n";
     for (const Default& d : kDefaults) { t += d.key; t += L"="; t += d.value; t += L"\r\n"; }
     std::string u8(WideCharToMultiByte(CP_UTF8, 0, t.data(), (int)t.size(), nullptr, 0, nullptr, nullptr), '\0');
     WideCharToMultiByte(CP_UTF8, 0, t.data(), (int)t.size(), &u8[0], (int)u8.size(), nullptr, nullptr);
@@ -191,7 +195,7 @@ inline bool SetSetting(const std::wstring& key, const std::wstring& value) {
     }
     return true;
 }
-} // namespace hyperapp
+} // namespace flux
 
 // ---- Windhawk API surface used by the mod (call sites unchanged) ----------------------------------
 inline void Wh_Log(PCWSTR fmt, ...) {   // debugger output only; never written to disk
@@ -199,13 +203,13 @@ inline void Wh_Log(PCWSTR fmt, ...) {   // debugger output only; never written t
     va_list ap; va_start(ap, fmt);
     _vsnwprintf_s(buf, _countof(buf), _TRUNCATE, fmt, ap);
     va_end(ap);
-    OutputDebugStringW((std::wstring(L"[HyperIslandApp] ") + buf + L"\n").c_str());
+    OutputDebugStringW((std::wstring(L"[FluxIsland] ") + buf + L"\n").c_str());
 }
 inline int Wh_GetIntSetting(PCWSTR name, ...) {
     int v = 0;
-    if (hyperapp::ParseInt(hyperapp::Get(name), v)) return v;
-    if (hyperapp::ParseInt(hyperapp::DefaultOf(name), v)) return v;
+    if (flux::ParseInt(flux::Get(name), v)) return v;
+    if (flux::ParseInt(flux::DefaultOf(name), v)) return v;
     return 0;
 }
-inline PCWSTR Wh_GetStringSetting(PCWSTR name, ...) { return _wcsdup(hyperapp::Get(name).c_str()); }
+inline PCWSTR Wh_GetStringSetting(PCWSTR name, ...) { return _wcsdup(flux::Get(name).c_str()); }
 inline void Wh_FreeStringSetting(PCWSTR s) { free((void*)s); }

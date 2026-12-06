@@ -1,12 +1,12 @@
-// HyperIslandApp host: single instance, tray, settings reload, clean exit.
-// Standalone shell for Hyper Island 2.6.0 (c) Tanmay Tiwari, MIT - see LICENSE.
+// Flux Island host: single instance, tray, settings window, settings reload, clean exit.
+// Flux Island is derived from Hyper Island 2.6.0 (c) Tanmay Tiwari, MIT - see LICENSE.
 #ifndef UNICODE
 #define UNICODE
 #endif
 #ifndef _UNICODE
 #define _UNICODE
 #endif
-#include "hyper_shim.h"
+#include "flux_shim.h"
 #include <shellapi.h>
 #include <objbase.h>
 #include <cmath>
@@ -17,17 +17,16 @@
 #pragma comment(lib, "comctl32.lib")
 #pragma comment(lib, "crypt32.lib")
 
-// Defined (global scope) at the end of the converted source.
-BOOL WhTool_ModInit();
-void WhTool_ModSettingsChanged();
-void WhTool_ModUninit();
-void HyperApp_FinalCleanup();
+// Defined at the end of flux_island.cpp.
+BOOL Flux_Start();
+void Flux_ReloadSettings();
+void Flux_Stop();
 
 namespace {
-constexpr wchar_t kTrayClass[] = L"HyperIslandApp.Tray";
-constexpr wchar_t kMutexName[] = L"Local\\HyperIslandApp.SingleInstance";
+constexpr wchar_t kTrayClass[] = L"FluxIsland.Tray";
+constexpr wchar_t kMutexName[] = L"Local\\FluxIsland.SingleInstance";
 constexpr wchar_t kRunKey[]    = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
-constexpr wchar_t kRunValue[]  = L"HyperIslandApp";
+constexpr wchar_t kRunValue[]  = L"FluxIsland";
 constexpr UINT WM_TRAY = WM_APP + 0x500;
 constexpr UINT_PTR kReloadTimer = 1;
 enum { IDM_SETTINGS = 1, IDM_ABOUT, IDM_EXIT };
@@ -38,11 +37,11 @@ FILETIME g_stamp = {};
 
 FILETIME SettingsStamp() {
     WIN32_FILE_ATTRIBUTE_DATA d = {};
-    if (!GetFileAttributesExW(hyperapp::SettingsPath().c_str(), GetFileExInfoStandard, &d)) return FILETIME{};
+    if (!GetFileAttributesExW(flux::SettingsPath().c_str(), GetFileExInfoStandard, &d)) return FILETIME{};
     return d.ftLastWriteTime;
 }
 void ReloadNow() {
-    if (hyperapp::LoadSettingsFile()) WhTool_ModSettingsChanged();
+    if (flux::LoadSettingsFile()) Flux_ReloadSettings();
     g_stamp = SettingsStamp();
 }
 bool AutostartEnabled() {
@@ -62,7 +61,7 @@ void AddTray(HWND hwnd) {
     g_nid.uCallbackMessage = WM_TRAY;
     g_nid.hIcon = (HICON)LoadImageW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(1), IMAGE_ICON,
                                     GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_SHARED);
-    wcscpy_s(g_nid.szTip, L"HyperIslandApp");
+    wcscpy_s(g_nid.szTip, L"Flux Island");
     Shell_NotifyIconW(NIM_ADD, &g_nid);
     g_nid.uVersion = NOTIFYICON_VERSION_4;
     Shell_NotifyIconW(NIM_SETVERSION, &g_nid);
@@ -87,25 +86,26 @@ constexpr int ID_POS = 1001, ID_BLUR = 1002, ID_THEME = 1003, ID_SIZE = 1004, ID
               ID_OPACITY = 1006, ID_OPLABEL = 1007, ID_AUTOSTART = 1100;
 constexpr Toggle kToggles[] = {
     {1101, L"Bouncy spring animation",            L"SpringBounce"},
+    {1107, L"Siri-style glow when opening",       L"SiriGlow"},
     {1102, L"Liquid glass highlights",            L"LiquidGlass"},
     {1103, L"Always on top",                      L"AlwaysOnTop"},
     {1104, L"Notification popups",                L"NotificationPopups"},
     {1105, L"Clipboard history (memory only)",    L"ClipboardHistory"},
     {1106, L"Capture volume keys (skin the OSD)", L"CaptureVolumeKeys"}};
-constexpr wchar_t kSettingsClass[] = L"HyperIslandApp.Settings";
+constexpr wchar_t kSettingsClass[] = L"FluxIsland.Settings";
 HWND g_settings = nullptr;
 HFONT g_fontUi = nullptr, g_fontHead = nullptr;
 
-bool SameText(const std::wstring& a, const wchar_t* b) { return _wcsicmp(hyperapp::Trim(a).c_str(), b) == 0; }
+bool SameText(const std::wstring& a, const wchar_t* b) { return _wcsicmp(flux::Trim(a).c_str(), b) == 0; }
 bool SameNumber(const std::wstring& a, const wchar_t* b) { return fabs(_wtof(a.c_str()) - _wtof(b)) < 0.005; }
 bool BoolSetting(const wchar_t* key) {
     int v = 0;
-    if (hyperapp::ParseInt(hyperapp::Get(key), v)) return v != 0;
-    return hyperapp::ParseInt(hyperapp::DefaultOf(key), v) && v != 0;
+    if (flux::ParseInt(flux::Get(key), v)) return v != 0;
+    return flux::ParseInt(flux::DefaultOf(key), v) && v != 0;
 }
 template <size_t N>
 void FillCombo(HWND cb, const Choice (&items)[N], const wchar_t* key, bool numeric) {
-    const std::wstring cur = hyperapp::Get(key);
+    const std::wstring cur = flux::Get(key);
     int sel = -1;
     for (size_t i = 0; i < N; ++i) {
         SendMessageW(cb, CB_ADDSTRING, 0, (LPARAM)items[i].label);
@@ -117,7 +117,7 @@ template <size_t N>
 void ApplyComboChoice(HWND cb, const Choice (&items)[N], const wchar_t* key) {
     const LRESULT i = SendMessageW(cb, CB_GETCURSEL, 0, 0);
     if (i < 0 || (size_t)i >= N) return;
-    hyperapp::SetSetting(key, items[i].value);
+    flux::SetSetting(key, items[i].value);
     ReloadNow();
 }
 int CALLBACK CollectFont(const LOGFONTW* lf, const TEXTMETRICW*, DWORD, LPARAM lp) {
@@ -132,7 +132,7 @@ void FillFontCombo(HWND cb) {
     ReleaseDC(nullptr, dc);
     SendMessageW(cb, CB_ADDSTRING, 0, (LPARAM)L"(Default: SF Pro / Segoe UI Variable)");
     for (const std::wstring& n : names) SendMessageW(cb, CB_ADDSTRING, 0, (LPARAM)n.c_str());
-    const std::wstring cur = hyperapp::Trim(hyperapp::Get(L"FontFamily"));
+    const std::wstring cur = flux::Trim(flux::Get(L"FontFamily"));
     LRESULT i = cur.empty() ? 0 : SendMessageW(cb, CB_FINDSTRINGEXACT, (WPARAM)-1, (LPARAM)cur.c_str());
     SendMessageW(cb, CB_SETCURSEL, i == CB_ERR ? 0 : i, 0);
 }
@@ -145,15 +145,14 @@ void ApplyFont(HWND cb) {
         SendMessageW(cb, CB_GETLBTEXT, (WPARAM)i, (LPARAM)buf);
         v = buf;
     }
-    hyperapp::SetSetting(L"FontFamily", v);
+    flux::SetSetting(L"FontFamily", v);
     ReloadNow();
 }
+constexpr wchar_t kProduct[] = L"Flux Island 3.0.0 - Liquid Glass Dynamic Island, 100% offline";
+constexpr wchar_t kCredit[]  = L"Based on Hyper Island by Tanmay Tiwari (MIT License)";
 void ShowAbout(HWND hwnd) {
-    MessageBoxW(hwnd,
-        L"HyperIslandApp 2.6.0\n"
-        L"Liquid Glass Dynamic Island for Windows - 100% offline (no networking code).\n\n"
-        L"Based on Hyper Island by Tanmay Tiwari (MIT License).",
-        L"About HyperIslandApp", MB_OK | MB_ICONINFORMATION);
+    const std::wstring t = std::wstring(kProduct) + L"\n\n" + kCredit + L".";
+    MessageBoxW(hwnd, t.c_str(), L"About Flux Island", MB_OK | MB_ICONINFORMATION);
 }
 // Reads the signer's display name from the exe's embedded Authenticode signature. Purely local (no revocation or
 // network lookups); empty when the file is unsigned.
@@ -225,7 +224,7 @@ void BuildSettingsControls(HWND wnd) {
     make(L"STATIC", L"100%", SS_RIGHT, mx + labW + ctlW - 46, y + 5, 46, 22, ID_OPLABEL, g_fontUi);
     if (tb) {
         SendMessageW(tb, TBM_SETRANGE, TRUE, MAKELPARAM(35, 100));
-        const std::wstring cur = hyperapp::Get(L"PillOpacity");
+        const std::wstring cur = flux::Get(L"PillOpacity");
         int pct = (int)(_wtof(cur.c_str()) * 100.0 + 0.5);
         SendMessageW(tb, TBM_SETPOS, TRUE, pct < 35 ? 35 : (pct > 100 ? 100 : pct));
         UpdateOpacityLabel(wnd);
@@ -246,8 +245,8 @@ void BuildSettingsControls(HWND wnd) {
         const std::wstring sig = signer.empty() ? std::wstring(L"Digital signature: not signed (unsigned build)")
                                                 : L"Digital signature: signed by " + signer;
         make(L"STATIC", sig.c_str(), SS_LEFT, mx, y, labW + ctlW, 22, -1, g_fontUi); y += 26;
-        make(L"STATIC", L"HyperIslandApp 2.6.0 - 100% offline, no networking code", SS_LEFT, mx, y, labW + ctlW, 22, -1, g_fontUi); y += 26;
-        make(L"STATIC", L"Based on Hyper Island by Tanmay Tiwari (MIT License)", SS_LEFT, mx, y, labW + ctlW, 22, -1, g_fontUi); y += 36;
+        make(L"STATIC", kProduct, SS_LEFT, mx, y, labW + ctlW, 22, -1, g_fontUi); y += 26;
+        make(L"STATIC", kCredit, SS_LEFT, mx, y, labW + ctlW, 22, -1, g_fontUi); y += 36;
     }
     make(L"STATIC", L"Changes are saved and applied instantly.", SS_LEFT, mx, y + 6, 300, 22, -1, g_fontUi);
     make(L"BUTTON", L"Close", BS_PUSHBUTTON | WS_TABSTOP, mx + labW + ctlW - 96, y, 96, 30, IDCANCEL, g_fontUi);
@@ -283,7 +282,7 @@ LRESULT CALLBACK SettingsProc(HWND h, UINT m, WPARAM w, LPARAM l) {
                 const bool on = SendMessageW(src, BM_GETCHECK, 0, 0) == BST_CHECKED;
                 if (id == ID_AUTOSTART) { SetAutostart(on); return 0; }
                 for (const Toggle& t : kToggles)
-                    if (t.id == id) { hyperapp::SetSetting(t.key, on ? L"true" : L"false"); ReloadNow(); break; }
+                    if (t.id == id) { flux::SetSetting(t.key, on ? L"true" : L"false"); ReloadNow(); break; }
                 return 0;
             }
             break;
@@ -294,7 +293,7 @@ LRESULT CALLBACK SettingsProc(HWND h, UINT m, WPARAM w, LPARAM l) {
                 if (LOWORD(w) != TB_THUMBTRACK) {   // while dragging only the label moves; apply on release / key
                     const int pos = (int)SendDlgItemMessageW(h, ID_OPACITY, TBM_GETPOS, 0, 0);
                     wchar_t v[16]; swprintf_s(v, L"%.2f", pos / 100.0);
-                    hyperapp::SetSetting(L"PillOpacity", v);
+                    flux::SetSetting(L"PillOpacity", v);
                     ReloadNow();
                 }
                 return 0;
@@ -328,7 +327,7 @@ void OpenSettings() {
         if (!RegisterClassExW(&wc)) return;
         registered = true;
     }
-    g_settings = CreateWindowExW(WS_EX_CONTROLPARENT, kSettingsClass, L"HyperIslandApp Settings",
+    g_settings = CreateWindowExW(WS_EX_CONTROLPARENT, kSettingsClass, L"Flux Island Settings",
                                  WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX,
                                  CW_USEDEFAULT, CW_USEDEFAULT, 520, 640, nullptr, nullptr, inst, nullptr);
     if (!g_settings) return;
@@ -386,27 +385,27 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
     // release the audio COM objects that the render thread created.
     const HRESULT hrCo = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
 
-    hyperapp::LoadSettingsFile();                 // writes settings.ini with defaults on first run
+    flux::LoadSettingsFile();                 // writes settings.ini with defaults on first run
     g_stamp = SettingsStamp();
 
     WNDCLASSEXW wc = {};
     wc.cbSize = sizeof(wc); wc.lpfnWndProc = TrayProc; wc.hInstance = inst; wc.lpszClassName = kTrayClass;
     RegisterClassExW(&wc);
     // Hidden top-level window (NOT message-only: those never receive the TaskbarCreated broadcast).
-    HWND hwnd = CreateWindowExW(WS_EX_TOOLWINDOW, kTrayClass, L"HyperIslandApp", WS_POPUP, 0, 0, 0, 0,
+    HWND hwnd = CreateWindowExW(WS_EX_TOOLWINDOW, kTrayClass, L"Flux Island", WS_POPUP, 0, 0, 0, 0,
                                 nullptr, nullptr, inst, nullptr);
     if (!hwnd) { UnregisterClassW(kTrayClass, inst); CloseHandle(mutex); return 1; }
     g_wmTaskbarCreated = RegisterWindowMessageW(L"TaskbarCreated");
     AddTray(hwnd);
 
-    if (!WhTool_ModInit()) {
-        MessageBoxW(nullptr, L"HyperIslandApp could not start its worker threads.", L"HyperIslandApp", MB_ICONERROR);
+    if (!Flux_Start()) {
+        MessageBoxW(nullptr, L"Flux Island could not start its worker threads.", L"Flux Island", MB_ICONERROR);
         Shell_NotifyIconW(NIM_DELETE, &g_nid); DestroyWindow(hwnd);
         UnregisterClassW(kTrayClass, inst); CloseHandle(mutex);
         return 2;
     }
 
-    HANDLE change = FindFirstChangeNotificationW(hyperapp::DataDir().c_str(), FALSE,
+    HANDLE change = FindFirstChangeNotificationW(flux::DataDir().c_str(), FALSE,
         FILE_NOTIFY_CHANGE_LAST_WRITE | FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_SIZE);
     if (change == INVALID_HANDLE_VALUE) change = nullptr;
 
@@ -432,13 +431,12 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
     KillTimer(hwnd, kReloadTimer);
     Shell_NotifyIconW(NIM_DELETE, &g_nid);
     if (change) FindCloseChangeNotification(change);
-    WhTool_ModUninit();     // joins all threads: render (unregisters overlay+blur classes), input-hook thread
+    Flux_Stop();            // joins all threads: render (unregisters overlay+blur classes), input-hook thread
                             // (unhooks WH_KEYBOARD_LL / WH_MOUSE_LL), notification thread (drops the
-                            // UserNotificationListener), audio watcher, focus overlay (unregisters its class)
-    HyperApp_FinalCleanup();    // unregisters the glass-prompt class
+                            // UserNotificationListener), audio watcher, focus overlay; unregisters the prompt class
     DestroyWindow(hwnd);
     UnregisterClassW(kTrayClass, inst);
     CloseHandle(mutex);
     if (SUCCEEDED(hrCo)) CoUninitialize();
-    ExitProcess((UINT)exitCode);  // same as the mod's Wh_ModUninit; skips static dtors racing detached threads
+    ExitProcess((UINT)exitCode);  // skips static dtors racing detached threads
 }

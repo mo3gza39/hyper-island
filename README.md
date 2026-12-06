@@ -1,34 +1,26 @@
-# HyperIslandApp
+# Flux Island
 
-A standalone Windows app converted from **Hyper Island 2.6.0**, a Windhawk mod by
-[Tanmay Tiwari](https://github.com/Tanmay-Tiwaricyber) (MIT — see [LICENSE](LICENSE)).
-It shows Windows notifications as a glassy, iOS-style "Dynamic Island" overlay
-(Liquid Glass look, spring motion), with swipeable pages, a full-screen focus
-timer, a per-app volume mixer, media controls, clipboard history, and local
-tasks/expenses.
+A Liquid Glass "Dynamic Island" for Windows: Windows notifications, media, volume and a swipeable
+control center in a glassy pill at the top of the screen, with fluid spring motion and a Siri-style
+light when it opens. Pages: Home (media, volume, brightness, shortcuts), Alerts (notification center),
+Sound (per-app mixer), Calendar, Plan (tasks / expenses), Notes, Shelf, Wellness, Focus timer, Tools.
 
-The conversion is a hosting change only: the original C++ rendering and
-notification code is kept as-is; the Windhawk host (entry-point hook, injected
-settings) is replaced by a small shim (`src/hyper_shim.h`, settings in
-`%LOCALAPPDATA%\HyperIslandApp\settings.ini`) and a normal `wWinMain` host
-(`src/main.cpp`: single instance, tray icon, settings auto-reload, clean exit).
+Based on **Hyper Island** by [Tanmay Tiwari](https://github.com/Tanmay-Tiwaricyber) (MIT — see
+[LICENSE](LICENSE)). Full list of changes: [CHANGES.md](CHANGES.md).
+
+## Using it
+- Hover the pill to peek, click it to open the control center. Swipe sideways (drag, trackpad, or
+  Shift+wheel) to change pages; drag up/down or use the wheel to scroll. Esc or a click outside closes it.
+- Click the tray icon for **Settings** (position, glass blur, theme, size, font, opacity, animation,
+  Siri glow, toggles, start with Windows). Everything is stored in
+  `%LOCALAPPDATA%\FluxIsland\settings.ini` and applied instantly.
 
 ## Privacy
-
-This build contains **no networking code at all**:
-
-- The original's only network paths (`HttpGetUtf8` over WinHTTP — the wttr.in
-  weather fetch and the ICS calendar fetch) were removed. The calendar page
-  shows local tasks/expenses only, and the weather UI stays hidden.
-- Notification content lives in memory only and is never written to disk.
-  `Wh_Log` goes to the debugger output only.
-- A post-build check (`tools/verify-offline.ps1`) fails the build if the exe
-  imports any networking DLL.
-
-Full list of every change vs the upstream source: [CHANGES.md](CHANGES.md).
+The app contains **no networking code**. Notification content stays in memory only; `Wh_Log` goes to the
+debugger output only. A post-build check (`tools/verify-offline.ps1`) fails the build if the exe imports
+any networking DLL.
 
 ## Build
-
 Requirements: Windows, Visual Studio 2022 (MSVC x64), CMake 3.21+.
 
 ```powershell
@@ -36,29 +28,10 @@ cmake -S . -B build -A x64
 cmake --build build --config Release
 ```
 
-The build first runs `tools/apply-conversion.ps1`, which turns the untouched
-upstream source (`upstream/HyperLand-v2.cpp`) into `build/gen/HyperIslandApp.cpp`
-with line-number assertions, so any upstream change fails loudly instead of
-silently producing a wrong file. (`tools/apply_conversion.py` is an equivalent
-Python port for machines without PowerShell.)
+Source layout: `src/flux_island.cpp` (the island: data threads, widgets, renderer, animation),
+`src/main.cpp` (tray, settings window, `wWinMain`), `src/flux_shim.h` (settings.ini).
+The icon is embedded in `res/make-icon.ps1`; regenerate it offline with `python3 tools/gen_icon.py`.
 
-Settings: click the tray icon to open the settings window (Position, Glass blur / isolation, Theme, Size, Font, Opacity, toggles), or edit
-`%LOCALAPPDATA%\HyperIslandApp\settings.ini` (extra keys such as `FontFamily`).
-
-Signing: the workflow signs the exe best-effort. Add repo secrets `SIGNING_PFX_BASE64` (+ `SIGNING_PFX_PASSWORD`)
-to use your own certificate; without them a self-signed one is used (the `.cer` is uploaded next to the exe).
-
-GitHub Actions: the `build` workflow builds on `windows-latest` and uploads
-`HyperIslandApp.exe` as an artifact.
-
-## Status
-
-Converted and source-verified (zero forbidden network/Windhawk tokens, diff vs
-upstream confined to the documented edits). The app name is a placeholder —
-"Hyper Island" vs "Sarab Island" is still to be decided.
-
-## Credit
-
-Original work: Hyper Island / HyperLand v2.6.0 © Tanmay Tiwari, MIT License.
-This repository contains a modified derivative; the original license notice is
-retained in [LICENSE](LICENSE) and in the converted source header.
+GitHub Actions: the `build` workflow runs on manual dispatch only (Actions tab), builds on
+`windows-latest`, signs best-effort (repo secrets `SIGNING_PFX_BASE64` / `SIGNING_PFX_PASSWORD`, else a
+self-signed certificate whose `.cer` is uploaded next to the exe) and uploads `FluxIsland.exe`.

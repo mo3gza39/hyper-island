@@ -1,282 +1,13 @@
-// ==WindhawkMod==
-// @id              hyperland
-// @name            Hyper land
-// @description     iOS 26 Liquid Glass Dynamic Island for Windows: swipeable pages, full-screen Focus timer, glass task/expense popups, per-app volume mixer, any-player media, per-day tasks + expenses, clipboard history, battery and bouncy motion.
-// @version         2.6.0
-// @author          Tanmay Tiwari
-// @github          https://github.com/Tanmay-Tiwaricyber
-// @homepage        https://instagram.com/iamt4nm4y
-// @include         windhawk.exe
-// @compilerOptions -lole32 -loleaut32 -lshcore -ld2d1 -ldwrite -ldwmapi -lgdi32 -luser32 -lshell32 -lruntimeobject -lwindowscodecs -lavrt -lsetupapi -lwinhttp -lpdh -ldxva2 -ladvapi32 -liphlpapi -lwinmm -lcoremessaging -luuid
-// @license         MIT
-// ==/WindhawkMod==
-
-// ==WindhawkModReadme==
-/*
-# Hyper Island for Windows
-
-A customized and enhanced Dynamic Island experience for Windows, created and enhanced by Tanmay Tiwari.
-
-Instagram: @iamt4nm4y
-
-This project is a modified derivative of the original MIT-licensed source. The original license notice is retained as required by that license. as a genuinely *interactive*,
-unified surface for native Windows features — instant volume & brightness
-sliders, a real notification center (history, dismiss, clear-all), a functional
-calendar backed by your Outlook published feed, media with live waveform, and
-the island's signature transient pills — dressed in real acrylic-style
-blur-behind materials (Backdrop style: Translucent / Glass / Frosted / Acrylic).
-
-Windhawk **tool mod**: runs in a dedicated `windhawk.exe` process and draws a
-layered, click-through overlay. It does not modify Explorer.
-
-> Build status: **interactive core + volume**. Hover the pill to peek; click to
-> open the control center; drag the volume slider; click outside to dismiss.
-
-## What is new in v2.6
-- **Notification showcase:** a new Windows notification now pops out of the island as a two-line banner
-  (app name + title/body). Tap the island and it opens straight on the new **Alerts** page, which holds
-  the full notification center (tap to open the app, X to dismiss, Clear all).
-- **File Shelf:** drag any file or folder onto the island -- it opens on the Shelf page and holds the item.
-  Tap to open, use the folder icon to show it in Explorer, the copy icon to put it on the clipboard (Ctrl+V
-  pastes it anywhere), or X to drop it from the shelf. Files are referenced, never moved.
-- **Quick Notes:** a Notes page with glass popups to add / edit notes, one-tap copy, and delete.
-- **Wellness page:** a daily water tracker (glass pips, goal reached popup, last-7-days bars, optional reminder
-  popups) plus a habit tracker with daily check-offs and streaks.
-- **Bluetooth + Wi-Fi popups:** a popup when a Bluetooth device connects (with battery %), when its battery runs
-  low, and when you join / lose a Wi-Fi or Ethernet network. The Tools page has a live Connections card.
-- Swipe left/right (drag, trackpad swipe, Shift+wheel or the dots) now moves through ten pages:
-  Home, Alerts, Sound, Calendar, Plan, Notes, Shelf, Wellness, Focus, Tools.
-
-## What is new in v2.5
-- **Swipe pages (like the iPhone island):** the open panel is now horizontal pages -- Home
-  (media, volume, brightness, quick actions), Sound (per-app volume), Calendar, Plan (tasks +
-  expenses), Focus, and Tools (clipboard history + system). Drag left/right, use a trackpad
-  two-finger swipe or Shift+wheel, or click the dots. Each page still scrolls vertically.
-- **Full-screen Focus timer:** starting a 25/5 or 50/10 session takes over the screen with a big
-  ring timer (Space = pause, Esc or switching away = minimize to the island; the session keeps
-  running). Re-open it any time from the expand icon on the Focus page.
-- **New glass popups** for "New Task" / "New Expense" (live amount preview, Enter / Esc).
-- **Clipboard history** (in memory only, never written to disk) on the Tools page: tap to copy
-  an entry again. Turn it off in settings if you copy secrets.
-
-## What is new in v2.4
-- **Per-day Tasks + Expenses:** click any date in the calendar; the "Day" row under the calendar
-  shows that day's summary with quick "+ Task" / "+ Expense" buttons. Expenses are typed as
-  `250 lunch` (amount first or last). Days that have tasks (blue dot) or expenses (green dot)
-  are marked on the calendar. Data lives in %LOCALAPPDATA%\IslandCommandCenter (UTF-8, so Hindi
-  text works).
-- **Any player in the island:** Spotify, Chrome/Edge/Firefox tabs, Apple Music... come through
-  Windows media controls. Players that do NOT publish media controls (VLC, many games, ...) are
-  detected from live audio output and shown too, with prev/play/next sent to the app. The playing
-  app is highlighted with its brand color (Chrome blue, Spotify green, VLC orange, ...).
-- **Per-app volume mixer:** every app that makes sound gets its own slider; tap the badge to mute
-  that app. Apps that are audible right now float to the top and glow.
-- **Windows extras:** battery row + plug/unplug and low-battery popups, and a Quick Actions row
-  (Lock, Screenshot, Settings, Task Manager, Microphone mute).
-
-## Liquid Glass (v2.3)
-The island is drawn as iOS 26 "Liquid Glass": a real blur-behind (with boosted saturation)
-under a thin tint, a top-lit sheen, diagonal caustic highlights, an inner edge glow, a
-specular rim that is brightest on opposite corners, a soft light that follows your cursor
-while you hover, and a soft floating shadow. While the island morphs, a bright band sweeps
-across the glass. Motion matches the iPhone: the panel expands on a bouncy spring (slight
-overshoot) and collapses on a firmer one, and the content scales up and fades in as it grows.
-Turn the extras off with "Liquid glass highlights" / "Bouncy spring animation" in settings, or
-pick another Backdrop style ($Acrylic, $Frosted, ...).
-
-## iOS-style UI (v2.2)
-All icons are drawn as crisp vector paths (SF-Symbols style: round caps, round joins,
-filled glyphs for transport controls), so they look identical on Windows 10 and 11 and
-no icon font is needed. Colors follow the Apple system palette (blue #0A84FF, green
-#30D158, orange #FF9F0A, red #FF453A, purple #BF5AF2). The UI font is "SF Pro" when it is
-installed, otherwise Segoe UI Variable. Album art uses the iOS rounded-square mask.
-
-## Hiding the native taskbar duplicates
-This mod *owns* these surfaces, so hide the taskbar equivalents with the
-companion **Taskbar tray system icon tweaks** mod (bell, volume, battery,
-network) and a clock mod / the Taskbar Styler (clock).
-*/
-// ==/WindhawkModReadme==
-
-// ==WindhawkModSettings==
-/*
-- Position: top-center
-  $name: Position
-  $options:
-  - top-center: Top center
-  - top-left: Top left
-  - top-right: Top right
-  - bottom-center: Bottom center
-- TargetMonitor: "0"
-  $name: Target monitor
-  $description: >-
-    0 = primary, 1-8 = that monitor by its current Windows monitor number,
-    -1 = follow the mouse.
-
-
-    Monitor NUMBERS can shift after sleep/wake, docking, or a driver update
-    re-enumerates them. To pin the island to one physical monitor regardless
-    of numbering, type its name instead: "internal", "laptop", or "built-in"
-    always match the laptop's own built-in panel (detected by connector
-    type, since its EDID name is usually blank); anything else (e.g. "Dell",
-    "U2720Q") is matched case-insensitively against that monitor's EDID
-    name. Falls back to the primary monitor if the named one isn't
-    currently connected.
-- OffsetX: 0
-  $name: Horizontal offset (px)
-- OffsetY: 0
-  $name: Vertical offset (px)
-- SizeScale: "1.0"
-  $name: Size scale
-  $description: Overall scale of the island (e.g. 0.9, 1.0, 1.25).
-- AutoDpiScale: true
-  $name: Auto DPI scaling
-  $description: Scale with the monitor's DPI in addition to Size scale.
-- AlwaysOnTop: true
-  $name: Always on top
-- PillOpacity: "1.0"
-  $name: Pill opacity
-  $description: 0.35 - 1.0. Fades the WHOLE island; independent of Backdrop style.
-- Theme: auto
-  $name: Theme
-  $options:
-  - auto: Auto (follow Windows)
-  - dark: Dark
-  - light: Light
-  - adaptive: Adaptive (follow background)
-  $description: >-
-    Drives the text/divider/border palette and the default ("theme") tint
-    color in Backdrop style below. Auto follows the Windows "choose your
-    mode" (apps light/dark) setting. Dark/Light force a side regardless of
-    Windows or the background. Adaptive reverts to the old behavior: sampling
-    the desktop behind the island and flipping to match — it now requires the
-    background to hold steady for a few seconds before flipping, and fades
-    slowly, so briefly sliding a window across the pill no longer flickers
-    the text.
-- BackdropStyle: "$Liquid FocusOpacity=0.36"
-  $name: Backdrop style
-  $description: >-
-    An inline style string: "[$Name] [Key=Value ...]" — same $Name + Key=Value
-    convention as the Windows 11 Taskbar Styler mod. Every style except None
-    REALLY blurs whatever is behind the island (desktop, windows), matching
-    the taskbar styler's WindowGlass blur radii. Falls back to a denser tint
-    if composition blur is unavailable (e.g. transparency effects are off).
-    Independent of Pill opacity.
-
-
-    $Name (optional; leading "$" optional too) picks the base blur/saturation
-    profile — one of: None (disables the backdrop entirely — plain solid
-    panel), Translucent (blur 15), Glass (blur 5), Frosted (blur 20), Acrylic
-    (blur 30 + extra saturation), Liquid (blur 28 + strong saturation, the
-    iOS 26 Liquid Glass base). Omit it to start from Acrylic's profile.
-
-
-    Key=Value overrides apply left-to-right (last one wins) on top of the
-    style's defaults:
-
-      BlurAmount=<px>       gaussian blur radius, logical px
-
-      TintSaturation=<f>    1.0 = none
-
-      TintColor=<c>         tint while blur is live. <c> is "theme" (a
-                             neutral shade that follows the Theme setting
-                             above — the default), "accent" (the live
-                             Windows accent color), or a hex color,
-                             "#RRGGBB" or "#AARRGGBB"
-
-      TintOpacity=<0-1>     overrides TintColor's alpha (this is the pill's
-                             REST-state opacity; see FocusOpacity)
-
-      FallbackColor=<c>     tint used when blur is unavailable (defaults to
-                             "theme"); same syntax as TintColor
-
-      FallbackOpacity=<0-1> overrides FallbackColor's alpha
-
-      FocusOpacity=<0-1>    tint opacity while hovered/open, so content is
-                             easier to read while interacting (default:
-                             TintOpacity + 0.25, capped at 0.92)
-
-
-    Examples:
-
-      $Acrylic                                   (default: theme-tinted acrylic)
-
-      $Glass TintColor=#3388CC TintOpacity=0.5    (custom blue glass)
-
-      $Frosted TintColor=accent FallbackColor=#1A1A1A
-
-      BlurAmount=22 TintSaturation=1.1            (fully custom, no named base)
-
-      None                                        (no backdrop at all)
-- LiquidGlass: true
-  $name: Liquid glass highlights
-  $description: >-
-    Specular rim, caustic sheen, edge glow, cursor-following light and soft
-    shadow drawn over the backdrop. Off = the plain iOS material.
-- SpringBounce: true
-  $name: Bouncy spring animation
-  $description: >-
-    iPhone-style Dynamic Island motion: expands with a small overshoot,
-    collapses firmly, and scales/fades its content in while morphing.
-- FocusFullscreen: true
-  $name: Full-screen Focus timer
-  $description: >-
-    Starting a Pomodoro (25/5 or 50/10) covers the screen with a large timer.
-    Esc or switching to another window minimizes it back to the island.
-- ClipboardHistory: true
-  $name: Clipboard history page
-  $description: >-
-    Keep the last copied texts in memory (never saved to disk) and show them
-    on the Tools page. Turn off if you copy passwords or other secrets.
-- AudioFallback: true
-  $name: Show apps without media controls (VLC, games, ...)
-  $description: >-
-    When nothing reports through Windows media controls, show whichever app is
-    actually producing sound (title taken from its window) and send play/pause,
-    next and previous to it.
-- ExpenseCurrency: ""
-  $name: Expense currency symbol
-  $description: >-
-    Up to 3 characters shown before amounts (for example $, EUR, Rs). Leave
-    empty for the rupee sign.
-- CalendarIcsUrl: ""
-  $name: Calendar ICS URL
-  $description: >-
-    Your Outlook published-calendar .ics feed URL. The island fetches and
-    parses this to show your real events. Treated as private; never shared.
-- CalendarRefreshMinutes: 20
-  $name: Calendar refresh interval (minutes)
-- BrightnessEnabled: true
-  $name: Enable brightness control
-  $description: Show a brightness slider for the island's monitor (DDC/CI). Hidden automatically if the monitor doesn't support it.
-- WeatherCity: ""
-  $name: Weather city
-  $description: City for weather (e.g. "Colorado Springs, CO"). Leave blank to auto-detect by IP.
-- WeatherFahrenheit: true
-  $name: Use Fahrenheit
-  $description: Show temperature in °F (off = °C).
-- CaptureVolumeKeys: true
-  $name: Capture volume keys (skin the volume OSD)
-  $description: >-
-    Intercept the keyboard volume up/down/mute keys so the island shows its own
-    volume popup and the native Windows volume flyout never appears. Turn off to
-    use the standard Windows volume OSD.
-- NotificationPopups: true
-  $name: Notification showcase popups
-  $description: Show a banner in the island whenever a new Windows notification arrives (tap the island to open the Alerts page).
-- BluetoothPopups: true
-  $name: Bluetooth device popups
-  $description: Popup when a Bluetooth device connects (with its battery %) and when its battery runs low.
-- WifiPopups: true
-  $name: Wi-Fi popups
-  $description: Popup when you connect to a Wi-Fi network (or Ethernet) and when the connection drops.
-- WaterGoal: 8
-  $name: Daily water goal (glasses)
-- WaterReminderMinutes: 90
-  $name: Water reminder interval (minutes, 0 = off)
-  $description: Shows a "Time for water" popup between 08:00 and 22:00 if you have not logged a glass for this long.
-*/
-// ==/WindhawkModSettings==
+// Flux Island - Liquid Glass Dynamic Island for Windows (standalone, 100% offline).
+//
+// Derived from "Hyper Island" / HyperLand 2.6.0 by Tanmay Tiwari
+// (https://github.com/Tanmay-Tiwaricyber), MIT License - see LICENSE. The original copyright and
+// license notice are retained as the MIT license requires. Changes vs the original: CHANGES.md.
+//
+// Layout of this file (top to bottom): platform glue, settings, data threads (hardware, notifications,
+// media, audio, Wi-Fi/Bluetooth), widget toolkit + iOS design system, widgets, Renderer, blur host,
+// Surface (state machine), input, render thread, lifecycle. The host (tray, settings window, wWinMain)
+// lives in main.cpp; settings.ini handling in flux_shim.h.
 
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -304,16 +35,17 @@ network) and a clock mod / the Taskbar Styler (clock).
 #include <endpointvolume.h>
 #include <physicalmonitorenumerationapi.h>
 #include <highlevelmonitorconfigurationapi.h>
-#include <winhttp.h>
 #include <wrl/client.h>
 #include <ole2.h>
 #include <setupapi.h>
+#include <windows.system.h>
 #include <dispatcherqueue.h>
 
 #include <algorithm>
 #include <array>
 #include <atomic>
 #include <chrono>
+#include <climits>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
@@ -356,20 +88,12 @@ network) and a clock mod / the Taskbar Styler (clock).
 #define ICC_HAS_NOTIFICATION_LISTENER 0
 #endif
 
-#pragma comment(lib, "iphlpapi")
+#include "flux_shim.h"  // Wh_Log / Wh_GetIntSetting / Wh_GetStringSetting / Wh_FreeStringSetting over settings.ini
 
 using Microsoft::WRL::ComPtr;
 
-// mingw's endpointvolume.h only forward-declares IAudioMeterInformation; supply the
-// full vtable + IID so we can read live output peak levels for the waveform.
-struct IAudioMeterInformation : public IUnknown {
-    virtual HRESULT STDMETHODCALLTYPE GetPeakValue(float* pfPeak) = 0;
-    virtual HRESULT STDMETHODCALLTYPE GetMeteringChannelCount(UINT* pnChannelCount) = 0;
-    virtual HRESULT STDMETHODCALLTYPE GetChannelsPeakValues(UINT32 u32ChannelCount, float* afPeakValues) = 0;
-    virtual HRESULT STDMETHODCALLTYPE QueryHardwareSupport(DWORD* pdwHardwareSupportMask) = 0;
-};
-static const GUID ICC_IID_IAudioMeterInformation = {
-    0xC02216F6, 0x8C67, 0x4B5B, {0x9D, 0x00, 0xD0, 0x08, 0xE7, 0x3E, 0x00, 0x64}};
+// MSVC: endpointvolume.h in the Windows SDK defines IAudioMeterInformation in full.
+static const GUID ICC_IID_IAudioMeterInformation = __uuidof(IAudioMeterInformation);
 
 // Per-application audio sessions (audiopolicy.h). Declared by hand with the exact vtable layouts
 // so the mod does not depend on which of these headers the bundled MinGW happens to ship.
@@ -713,10 +437,7 @@ static void UpdateAlbumVisualizerPalette(ID2D1Bitmap* bitmap) {
     D2D1_SIZE_F sz = bitmap->GetSize();
     if (sz.width <= 1.0f || sz.height <= 1.0f) return;
 
-    // The render bitmap is not guaranteed to expose CPU-readable pixels in the
-    // D2D1 interface used by the Windhawk compiler headers. Keep this path
-    // lightweight and retain the existing fallback palette when no CPU-side
-    // album pixel data is available.
+    // The render bitmap does not expose CPU-readable pixels; keep the fallback palette.
     D2D1_COLOR_F base = D2D1::ColorF(D2D1::ColorF::DeepSkyBlue);
     std::lock_guard<std::mutex> lock(g_albumPaletteMutex);
     g_albumPalette.color = base;
@@ -731,7 +452,7 @@ static AlbumVisualizerPalette GetAlbumVisualizerPalette() {
 
 namespace {
 
-constexpr wchar_t kWindowClass[] = L"Windhawk.IslandCommandCenter";
+constexpr wchar_t kWindowClass[] = L"FluxIsland";
 constexpr UINT WM_APP_NEW_EVENT = WM_APP + 0x443;
 constexpr UINT WM_APP_DISMISS   = WM_APP + 0x444;
 constexpr UINT WM_APP_VOLKEY    = WM_APP + 0x445;  // wParam = VK_VOLUME_UP/DOWN/MUTE (from the key hook)
@@ -786,10 +507,8 @@ std::wstring GetStringSettingCopy(PCWSTR name) {
 }
 
 // ===========================================================================
-// iCalendar (.ics) parser — validated standalone against the Outlook feed.
-// Handles line folding, VEVENT, TZID (Windows tz names via registry),
-// RRULE expansion (DAILY/WEEKLY/MONTHLY/YEARLY + INTERVAL/COUNT/UNTIL/BYDAY/
-// BYMONTHDAY/BYMONTH), EXDATE, RECURRENCE-ID overrides, all-day, de-dup.
+// Calendar model. Events stay empty in this offline build (no feed is ever fetched); the month grid
+// and agenda show local tasks / expenses. Only the date helpers the views need are kept.
 // ===========================================================================
 struct IcsEvent {
     std::wstring subject;
@@ -801,354 +520,17 @@ struct IcsEvent {
 };
 
 namespace ics_detail {
-
-inline std::wstring Utf8ToW(const std::string& s) {
-    if (s.empty()) return L"";
-    int n = MultiByteToWideChar(CP_UTF8, 0, s.data(), (int)s.size(), nullptr, 0);
-    std::wstring w(n, L'\0');
-    MultiByteToWideChar(CP_UTF8, 0, s.data(), (int)s.size(), w.data(), n);
-    return w;
-}
-
-inline std::vector<std::string> Unfold(const std::string& in) {
-    std::vector<std::string> lines;
-    std::string cur;
-    size_t i = 0;
-    auto flush = [&] { lines.push_back(cur); cur.clear(); };
-    while (i < in.size()) {
-        char c = in[i];
-        if (c == '\r') { ++i; continue; }
-        if (c == '\n') {
-            if (i + 1 < in.size() && (in[i + 1] == ' ' || in[i + 1] == '\t')) { i += 2; continue; }
-            flush(); ++i; continue;
-        }
-        cur.push_back(c); ++i;
-    }
-    if (!cur.empty()) flush();
-    return lines;
-}
-
-struct Prop {
-    std::string name;
-    std::map<std::string, std::string> params;
-    std::string value;
-};
-inline std::string Upper(std::string s) { for (auto& c : s) c = (char)toupper((unsigned char)c); return s; }
-inline Prop SplitProp(const std::string& line) {
-    Prop p;
-    size_t colon = line.find(':');
-    if (colon == std::string::npos) { p.name = Upper(line); return p; }
-    std::string head = line.substr(0, colon);
-    p.value = line.substr(colon + 1);
-    size_t semi = head.find(';');
-    p.name = Upper(head.substr(0, semi));
-    while (semi != std::string::npos) {
-        size_t next = head.find(';', semi + 1);
-        std::string kv = head.substr(semi + 1, (next == std::string::npos ? std::string::npos : next - semi - 1));
-        size_t eq = kv.find('=');
-        if (eq != std::string::npos) p.params[Upper(kv.substr(0, eq))] = kv.substr(eq + 1);
-        semi = next;
-    }
-    return p;
-}
-inline std::wstring UnescapeText(const std::string& v) {
-    std::wstring w = Utf8ToW(v), out;
-    out.reserve(w.size());
-    for (size_t i = 0; i < w.size(); ++i) {
-        if (w[i] == L'\\' && i + 1 < w.size()) {
-            wchar_t n = w[i + 1];
-            if (n == L'n' || n == L'N') { out.push_back(L' '); ++i; }
-            else if (n == L',' || n == L';' || n == L'\\') { out.push_back(n); ++i; }
-            else out.push_back(w[i]);
-        } else out.push_back(w[i]);
-    }
-    return out;
-}
-inline int N(const std::string& s, size_t off, int len) {
-    int v = 0;
-    for (int i = 0; i < len && off + i < s.size(); ++i) { char c = s[off + i]; if (c < '0' || c > '9') return v; v = v * 10 + (c - '0'); }
-    return v;
-}
-#pragma pack(push, 1)
-struct RegTzi { LONG Bias; LONG StandardBias; LONG DaylightBias; SYSTEMTIME StandardDate; SYSTEMTIME DaylightDate; };
-#pragma pack(pop)
-inline bool GetTzi(const std::wstring& name, TIME_ZONE_INFORMATION& out) {
-    static std::map<std::wstring, TIME_ZONE_INFORMATION> cache;
-    static std::unordered_set<std::wstring> missing;
-    auto it = cache.find(name);
-    if (it != cache.end()) { out = it->second; return true; }
-    if (missing.count(name)) return false;
-    std::wstring key = L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Time Zones\\" + name;
-    HKEY h;
-    if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, key.c_str(), 0, KEY_READ, &h) != ERROR_SUCCESS) { missing.insert(name); return false; }
-    RegTzi rtzi{}; DWORD sz = sizeof(rtzi), type = 0;
-    LONG r = RegQueryValueExW(h, L"TZI", nullptr, &type, (LPBYTE)&rtzi, &sz);
-    RegCloseKey(h);
-    if (r != ERROR_SUCCESS) { missing.insert(name); return false; }
-    TIME_ZONE_INFORMATION tzi{};
-    tzi.Bias = rtzi.Bias; tzi.StandardBias = rtzi.StandardBias; tzi.DaylightBias = rtzi.DaylightBias;
-    tzi.StandardDate = rtzi.StandardDate; tzi.DaylightDate = rtzi.DaylightDate;
-    cache[name] = tzi; out = tzi; return true;
-}
-inline uint64_t StToU64(const SYSTEMTIME& st) {
-    FILETIME ft; SystemTimeToFileTime(&st, &ft);
-    ULARGE_INTEGER u; u.LowPart = ft.dwLowDateTime; u.HighPart = ft.dwHighDateTime; return u.QuadPart;
-}
-inline SYSTEMTIME U64ToSt(uint64_t v) {
-    ULARGE_INTEGER u; u.QuadPart = v;
-    FILETIME ft; ft.dwLowDateTime = u.LowPart; ft.dwHighDateTime = u.HighPart;
-    SYSTEMTIME st; FileTimeToSystemTime(&ft, &st); return st;
-}
-inline SYSTEMTIME AddDays(const SYSTEMTIME& st, int days) { return U64ToSt(StToU64(st) + (uint64_t)days * 86400ULL * 10000000ULL); }
-inline int DayOfWeek(const SYSTEMTIME& st) { SYSTEMTIME n = U64ToSt(StToU64(st)); return n.wDayOfWeek; }
-
-struct Dt { SYSTEMTIME wall{}; bool valid = false; bool dateOnly = false; int mode = 0; TIME_ZONE_INFORMATION tzi{}; };
-inline Dt ParseDt(const std::string& value, const std::map<std::string, std::string>& params) {
-    Dt d;
-    if (value.size() < 8) return d;
-    SYSTEMTIME st{};
-    st.wYear = (WORD)N(value, 0, 4); st.wMonth = (WORD)N(value, 4, 2); st.wDay = (WORD)N(value, 6, 2);
-    bool dateOnly = true;
-    if (value.size() >= 15 && (value[8] == 'T' || value[8] == 't')) {
-        st.wHour = (WORD)N(value, 9, 2); st.wMinute = (WORD)N(value, 11, 2); st.wSecond = (WORD)N(value, 13, 2);
-        dateOnly = false;
-    }
-    d.wall = st;
-    d.valid = (st.wYear > 1900 && st.wMonth >= 1 && st.wMonth <= 12 && st.wDay >= 1 && st.wDay <= 31);
-    d.dateOnly = dateOnly;
-    auto vt = params.find("VALUE");
-    if (vt != params.end() && Upper(vt->second) == "DATE") d.dateOnly = true;
-    if (!value.empty() && (value.back() == 'Z' || value.back() == 'z')) d.mode = 1;
-    else {
-        auto tz = params.find("TZID");
-        if (tz != params.end()) {
-            TIME_ZONE_INFORMATION tzi;
-            if (GetTzi(Utf8ToW(tz->second), tzi)) { d.mode = 2; d.tzi = tzi; } else d.mode = 0;
-        } else d.mode = 0;
-    }
-    return d;
-}
-inline uint64_t ToUtc(const Dt& d) {
-    if (d.dateOnly) { SYSTEMTIME utc{}; TzSpecificLocalTimeToSystemTime(nullptr, &d.wall, &utc); return StToU64(utc); }
-    if (d.mode == 1) return StToU64(d.wall);
-    SYSTEMTIME utc{};
-    if (d.mode == 2) { TIME_ZONE_INFORMATION tzi = d.tzi; TzSpecificLocalTimeToSystemTime(&tzi, &d.wall, &utc); }
-    else TzSpecificLocalTimeToSystemTime(nullptr, &d.wall, &utc);
-    return StToU64(utc);
-}
-inline uint64_t WallToUtc(const SYSTEMTIME& wall, const Dt& frame) {
-    SYSTEMTIME utc{};
-    if (frame.mode == 2) { TIME_ZONE_INFORMATION tzi = frame.tzi; TzSpecificLocalTimeToSystemTime(&tzi, &wall, &utc); }
-    else if (frame.mode == 1) utc = wall;
-    else TzSpecificLocalTimeToSystemTime(nullptr, &wall, &utc);
-    return StToU64(utc);
-}
-inline SYSTEMTIME UtcToUserLocal(uint64_t utc) { SYSTEMTIME u = U64ToSt(utc), local{}; SystemTimeToTzSpecificLocalTime(nullptr, &u, &local); return local; }
-
-struct RRule {
-    std::string freq; int interval = 1; int count = -1; uint64_t until = 0; bool hasUntil = false;
-    std::vector<std::pair<int, int>> byday; std::vector<int> bymonthday; std::vector<int> bymonth;
-};
-inline int WeekdayCode(const std::string& s) {
-    static const char* names[] = {"SU", "MO", "TU", "WE", "TH", "FR", "SA"};
-    for (int i = 0; i < 7; ++i) if (s == names[i]) return i;
-    return -1;
-}
-inline RRule ParseRRule(const std::string& v) {
-    RRule r; size_t i = 0;
-    while (i < v.size()) {
-        size_t semi = v.find(';', i);
-        std::string tok = v.substr(i, (semi == std::string::npos ? std::string::npos : semi - i));
-        size_t eq = tok.find('=');
-        if (eq != std::string::npos) {
-            std::string k = Upper(tok.substr(0, eq)), val = tok.substr(eq + 1);
-            if (k == "FREQ") r.freq = Upper(val);
-            else if (k == "INTERVAL") r.interval = std::max(1, atoi(val.c_str()));
-            else if (k == "COUNT") r.count = atoi(val.c_str());
-            else if (k == "UNTIL") { Dt d = ParseDt(val, {}); if (d.valid) { r.until = (d.mode == 1) ? StToU64(d.wall) : ToUtc(d); r.hasUntil = true; } }
-            else if (k == "BYDAY") {
-                size_t p = 0;
-                while (p < val.size()) {
-                    size_t c = val.find(',', p);
-                    std::string item = val.substr(p, (c == std::string::npos ? std::string::npos : c - p));
-                    int ord = 0; size_t q = 0;
-                    if (!item.empty() && (item[0] == '+' || item[0] == '-' || isdigit((unsigned char)item[0]))) {
-                        int sign = 1; if (item[0] == '+') q = 1; else if (item[0] == '-') { sign = -1; q = 1; }
-                        int num = 0; while (q < item.size() && isdigit((unsigned char)item[q])) { num = num * 10 + (item[q] - '0'); ++q; }
-                        ord = sign * num;
-                    }
-                    int wd = WeekdayCode(item.substr(q));
-                    if (wd >= 0) r.byday.push_back({ord, wd});
-                    if (c == std::string::npos) break;
-                    p = c + 1;
-                }
-            } else if (k == "BYMONTHDAY") { size_t p = 0; while (p < val.size()) { size_t c = val.find(',', p); r.bymonthday.push_back(atoi(val.substr(p, c - p).c_str())); if (c == std::string::npos) break; p = c + 1; } }
-            else if (k == "BYMONTH") { size_t p = 0; while (p < val.size()) { size_t c = val.find(',', p); r.bymonth.push_back(atoi(val.substr(p, c - p).c_str())); if (c == std::string::npos) break; p = c + 1; } }
-        }
-        if (semi == std::string::npos) break;
-        i = semi + 1;
-    }
-    return r;
+inline int DayOfWeek(const SYSTEMTIME& st) {
+    FILETIME ft{}; SYSTEMTIME n{};
+    if (!SystemTimeToFileTime(&st, &ft) || !FileTimeToSystemTime(&ft, &n)) return 0;
+    return n.wDayOfWeek;
 }
 inline int DaysInMonth(int y, int m) {
     static const int d[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
     if (m == 2 && ((y % 4 == 0 && y % 100 != 0) || y % 400 == 0)) return 29;
     return d[(m - 1) % 12];
 }
-inline int NthWeekdayOfMonth(int y, int m, int ord, int wd) {
-    int dim = DaysInMonth(y, m); std::vector<int> days;
-    for (int d = 1; d <= dim; ++d) { SYSTEMTIME st{}; st.wYear = (WORD)y; st.wMonth = (WORD)m; st.wDay = (WORD)d; st.wHour = 12; if (DayOfWeek(st) == wd) days.push_back(d); }
-    if (days.empty()) return -1;
-    if (ord > 0 && ord <= (int)days.size()) return days[ord - 1];
-    if (ord < 0 && -ord <= (int)days.size()) return days[days.size() + ord];
-    return -1;
-}
-struct RawEvent {
-    std::string uid, summary, location, status;
-    Dt dtstart, dtend; bool hasRRule = false; RRule rrule;
-    std::vector<uint64_t> exdates; bool hasRecurId = false; uint64_t recurId = 0; bool hasDtEnd = false;
-};
-
 }  // namespace ics_detail
-
-inline std::vector<IcsEvent> ParseIcsEvents(const std::string& icsUtf8, const SYSTEMTIME& windowStartLocal, int days) {
-    using namespace ics_detail;
-    std::vector<IcsEvent> result;
-    SYSTEMTIME ws = windowStartLocal; ws.wHour = ws.wMinute = ws.wSecond = ws.wMilliseconds = 0;
-    SYSTEMTIME we = AddDays(ws, days);
-    uint64_t winStartUtc, winEndUtc;
-    { SYSTEMTIME u{}; TzSpecificLocalTimeToSystemTime(nullptr, &ws, &u); winStartUtc = StToU64(u); }
-    { SYSTEMTIME u{}; TzSpecificLocalTimeToSystemTime(nullptr, &we, &u); winEndUtc = StToU64(u); }
-
-    auto lines = Unfold(icsUtf8);
-    std::vector<RawEvent> raws; RawEvent cur; bool in = false;
-    for (auto& ln : lines) {
-        if (ln == "BEGIN:VEVENT") { in = true; cur = RawEvent(); continue; }
-        if (ln == "END:VEVENT") { if (in) raws.push_back(cur); in = false; continue; }
-        if (!in) continue;
-        Prop p = SplitProp(ln);
-        if (p.name == "UID") cur.uid = p.value;
-        else if (p.name == "SUMMARY") cur.summary = p.value;
-        else if (p.name == "LOCATION") cur.location = p.value;
-        else if (p.name == "STATUS") cur.status = Upper(p.value);
-        else if (p.name == "DTSTART") cur.dtstart = ParseDt(p.value, p.params);
-        else if (p.name == "DTEND") { cur.dtend = ParseDt(p.value, p.params); cur.hasDtEnd = true; }
-        else if (p.name == "RRULE") { cur.rrule = ParseRRule(p.value); cur.hasRRule = true; }
-        else if (p.name == "RECURRENCE-ID") { Dt d = ParseDt(p.value, p.params); cur.recurId = ToUtc(d); cur.hasRecurId = true; }
-        else if (p.name == "EXDATE") {
-            size_t q = 0;
-            while (q < p.value.size()) {
-                size_t c = p.value.find(',', q);
-                std::string item = p.value.substr(q, (c == std::string::npos ? std::string::npos : c - q));
-                Dt d = ParseDt(item, p.params);
-                if (d.valid) cur.exdates.push_back(ToUtc(d));
-                if (c == std::string::npos) break;
-                q = c + 1;
-            }
-        }
-    }
-
-    std::unordered_map<std::string, std::unordered_set<uint64_t>> overrides;
-    auto emit = [&](const RawEvent& e, uint64_t startUtc, uint64_t durTicks) {
-        if (startUtc >= winEndUtc || (startUtc + durTicks) <= winStartUtc) return;
-        IcsEvent ev;
-        ev.subject = UnescapeText(e.summary);
-        ev.location = UnescapeText(e.location);
-        ev.allDay = e.dtstart.dateOnly;
-        ev.start = UtcToUserLocal(startUtc);
-        ev.end = UtcToUserLocal(startUtc + durTicks);
-        ev.uid = Utf8ToW(e.uid);
-        result.push_back(ev);
-    };
-
-    for (auto& e : raws) {
-        if (!e.dtstart.valid) continue;
-        uint64_t startUtc = ToUtc(e.dtstart);
-        uint64_t durTicks;
-        if (e.hasDtEnd && e.dtend.valid) { uint64_t endUtc = ToUtc(e.dtend); durTicks = (endUtc > startUtc) ? (endUtc - startUtc) : (e.dtstart.dateOnly ? 86400ULL * 10000000ULL : 3600ULL * 10000000ULL); }
-        else durTicks = e.dtstart.dateOnly ? 86400ULL * 10000000ULL : 3600ULL * 10000000ULL;
-        if (e.hasRecurId) { overrides[e.uid].insert(e.recurId); if (e.status != "CANCELLED") emit(e, startUtc, durTicks); continue; }
-        if (!e.hasRRule) { emit(e, startUtc, durTicks); continue; }
-    }
-
-    for (auto& e : raws) {
-        if (!e.hasRRule || e.hasRecurId || !e.dtstart.valid) continue;
-        uint64_t startUtc0 = ToUtc(e.dtstart);
-        uint64_t durTicks;
-        if (e.hasDtEnd && e.dtend.valid) { uint64_t eu = ToUtc(e.dtend); durTicks = eu > startUtc0 ? eu - startUtc0 : 3600ULL * 10000000ULL; }
-        else durTicks = e.dtstart.dateOnly ? 86400ULL * 10000000ULL : 3600ULL * 10000000ULL;
-        const RRule& r = e.rrule;
-        const SYSTEMTIME base = e.dtstart.wall;
-        std::unordered_set<uint64_t> exset(e.exdates.begin(), e.exdates.end());
-        auto& ovset = overrides[e.uid];
-        int emitted = 0, guard = 0; const int kCap = 1500;
-        auto consider = [&](const SYSTEMTIME& wall) -> bool {
-            uint64_t occUtc = WallToUtc(wall, e.dtstart);
-            if (r.hasUntil && occUtc > r.until) return false;
-            if (occUtc >= winEndUtc) return false;
-            ++emitted;
-            if (r.count >= 0 && emitted > r.count) return false;
-            if (occUtc + durTicks > winStartUtc) { if (!exset.count(occUtc) && !ovset.count(occUtc)) emit(e, occUtc, durTicks); }
-            return true;
-        };
-        if (r.freq == "DAILY") {
-            SYSTEMTIME w = base; while (guard++ < kCap) { if (!consider(w)) break; w = AddDays(w, r.interval); }
-        } else if (r.freq == "WEEKLY") {
-            std::vector<int> wds; for (auto& bd : r.byday) wds.push_back(bd.second);
-            if (wds.empty()) wds.push_back(DayOfWeek(base));
-            std::sort(wds.begin(), wds.end());
-            SYSTEMTIME weekStart = AddDays(base, -DayOfWeek(base)); bool stop = false;
-            while (!stop && guard++ < kCap) {
-                for (int wd : wds) {
-                    SYSTEMTIME occ = AddDays(weekStart, wd);
-                    occ.wHour = base.wHour; occ.wMinute = base.wMinute; occ.wSecond = base.wSecond;
-                    if (StToU64(occ) < StToU64(base)) continue;
-                    if (!consider(occ)) { stop = true; break; }
-                }
-                weekStart = AddDays(weekStart, 7 * r.interval);
-            }
-        } else if (r.freq == "MONTHLY") {
-            int y = base.wYear, m = base.wMonth;
-            while (guard++ < kCap) {
-                bool stop = false; std::vector<int> dom;
-                if (!r.bymonthday.empty()) dom = r.bymonthday;
-                else if (!r.byday.empty()) { for (auto& bd : r.byday) { int d = NthWeekdayOfMonth(y, m, bd.first ? bd.first : 1, bd.second); if (d > 0) dom.push_back(d); } }
-                else dom.push_back(base.wDay);
-                std::sort(dom.begin(), dom.end());
-                for (int d : dom) { if (d < 1 || d > DaysInMonth(y, m)) continue; SYSTEMTIME occ = base; occ.wYear = (WORD)y; occ.wMonth = (WORD)m; occ.wDay = (WORD)d; if (StToU64(occ) < StToU64(base)) continue; if (!consider(occ)) { stop = true; break; } }
-                if (stop) break;
-                m += r.interval; while (m > 12) { m -= 12; ++y; }
-            }
-        } else if (r.freq == "YEARLY") {
-            int y = base.wYear;
-            while (guard++ < kCap) {
-                bool stop = false; std::vector<int> months = r.bymonth.empty() ? std::vector<int>{base.wMonth} : r.bymonth;
-                for (int m : months) {
-                    std::vector<int> dom;
-                    if (!r.bymonthday.empty()) dom = r.bymonthday;
-                    else if (!r.byday.empty()) { for (auto& bd : r.byday) { int d = NthWeekdayOfMonth(y, m, bd.first ? bd.first : 1, bd.second); if (d > 0) dom.push_back(d); } }
-                    else dom.push_back(base.wDay);
-                    for (int d : dom) { if (d < 1 || d > DaysInMonth(y, m)) continue; SYSTEMTIME occ = base; occ.wYear = (WORD)y; occ.wMonth = (WORD)m; occ.wDay = (WORD)d; if (StToU64(occ) < StToU64(base)) continue; if (!consider(occ)) { stop = true; break; } }
-                    if (stop) break;
-                }
-                if (stop) break;
-                y += r.interval;
-            }
-        } else {
-            if (startUtc0 + durTicks > winStartUtc && startUtc0 < winEndUtc) emit(e, startUtc0, durTicks);
-        }
-    }
-
-    std::sort(result.begin(), result.end(), [](const IcsEvent& a, const IcsEvent& b) {
-        FILETIME fa, fb; SystemTimeToFileTime(&a.start, &fa); SystemTimeToFileTime(&b.start, &fb);
-        LONG c = CompareFileTime(&fa, &fb); if (c != 0) return c < 0; return a.uid < b.uid;
-    });
-    result.erase(std::unique(result.begin(), result.end(), [](const IcsEvent& a, const IcsEvent& b) {
-        FILETIME fa, fb; SystemTimeToFileTime(&a.start, &fa); SystemTimeToFileTime(&b.start, &fb);
-        return !a.uid.empty() && a.uid == b.uid && CompareFileTime(&fa, &fb) == 0;
-    }), result.end());
-    return result;
-}
 
 // ---------------------------------------------------------------------------
 // Settings
@@ -1339,14 +721,11 @@ struct Settings {
     ThemeMode themeMode = ThemeMode::Auto;
     bool backdropEnabled = false;
     BackdropPreset backdrop{};  // parsed recipe; accent-flagged channels resolved per-frame
-    std::wstring calendarIcsUrl;
-    int calendarRefreshMinutes = 20;
     bool brightnessEnabled = true;
-    std::wstring weatherCity;
-    bool weatherFahrenheit = true;
     bool captureVolumeKeys = true;
     bool liquidGlass = true;   // specular/caustic/shadow layers over the backdrop
     bool springBounce = true;  // bouncy morph spring + content scale-in
+    bool siriGlow = true;      // Siri-style color glow when the island opens
     bool audioFallback = true; // show audible apps that have no media controls (VLC, ...)
     bool focusFullscreen = true;   // Pomodoro start covers the screen with the big timer
     bool clipboardHistory = true;  // keep recent clipboard texts in memory
@@ -1456,14 +835,11 @@ void LoadSettings() {
     else next.themeMode = ThemeMode::Auto;
     g_themeMode = static_cast<int>(next.themeMode);  // lock-free mirror for the luminance sampler
     ParseBackdropStyle(GetStringSettingCopy(L"BackdropStyle"), next.backdrop, next.backdropEnabled);
-    next.calendarIcsUrl = GetStringSettingCopy(L"CalendarIcsUrl");
-    next.calendarRefreshMinutes = ClampInt(Wh_GetIntSetting(L"CalendarRefreshMinutes"), 5, 240);
     next.brightnessEnabled = Wh_GetIntSetting(L"BrightnessEnabled") != 0;
-    next.weatherCity = GetStringSettingCopy(L"WeatherCity");
-    next.weatherFahrenheit = Wh_GetIntSetting(L"WeatherFahrenheit") != 0;
     next.captureVolumeKeys = Wh_GetIntSetting(L"CaptureVolumeKeys") != 0;
     next.liquidGlass = Wh_GetIntSetting(L"LiquidGlass") != 0;
     next.springBounce = Wh_GetIntSetting(L"SpringBounce") != 0;
+    next.siriGlow = Wh_GetIntSetting(L"SiriGlow") != 0;
     next.audioFallback = Wh_GetIntSetting(L"AudioFallback") != 0;
     g_audioFallback = next.audioFallback;
     next.focusFullscreen = Wh_GetIntSetting(L"FocusFullscreen") != 0;
@@ -1492,14 +868,47 @@ Settings SettingsSnapshot() { std::lock_guard lock(g_settingsMutex); return g_se
 // ---------------------------------------------------------------------------
 // Spring
 // ---------------------------------------------------------------------------
+// Damped harmonic spring, advanced with the EXACT closed-form solution (not Euler integration), so
+// the motion is identical at any frame rate and a long frame can never make it lurch or explode.
+// Two ways to parameterize it:
+//   Step(dt, stiffness, damping)          -- classic k / c (mass 1)
+//   StepResponse(dt, response, dampingFraction) -- SwiftUI-style: `response` = period in seconds of
+//       the undamped oscillation, `dampingFraction` 1 = no overshoot, ~0.7 = one soft overshoot.
 struct SpringValue {
     float value = 0.0f, velocity = 0.0f, target = 0.0f;
+    float restX = 0.05f, restV = 0.05f;   // settle thresholds (value units, value units / s)
     void Reset(float v) { value = target = v; velocity = 0.0f; }
     void Step(float dt, float stiffness, float damping) {
-        const float disp = value - target;
-        velocity += (-stiffness * disp - damping * velocity) * dt;
-        value += velocity * dt;
-        if (std::fabs(value - target) < 0.05f && std::fabs(velocity) < 0.05f) { value = target; velocity = 0.0f; }
+        const float w0 = std::sqrt(std::max(stiffness, 1e-4f));
+        StepExact(dt, w0, damping / (2.0f * w0));
+    }
+    void StepResponse(float dt, float response, float dampingFraction) {
+        StepExact(dt, 6.2831853f / std::max(response, 0.01f), dampingFraction);
+    }
+    void StepExact(float dt, float w0, float zeta) {
+        if (dt <= 0.0f || AtRest()) return;
+        const float x0 = value - target, v0 = velocity;
+        float x, v;
+        if (zeta < 0.999f) {                                   // under-damped: decaying oscillation
+            const float wd = w0 * std::sqrt(1.0f - zeta * zeta);
+            const float e = std::exp(-zeta * w0 * dt), c = std::cos(wd * dt), sn = std::sin(wd * dt);
+            const float B = (v0 + zeta * w0 * x0) / wd;
+            x = e * (x0 * c + B * sn);
+            v = e * (v0 * c - (zeta * w0 * B + x0 * wd) * sn);
+        } else if (zeta <= 1.001f) {                           // critically damped
+            const float e = std::exp(-w0 * dt), B = v0 + w0 * x0;
+            x = (x0 + B * dt) * e;
+            v = (B - w0 * (x0 + B * dt)) * e;
+        } else {                                               // over-damped
+            const float r = w0 * std::sqrt(zeta * zeta - 1.0f);
+            const float r1 = -zeta * w0 + r, r2 = -zeta * w0 - r;
+            const float c2 = (v0 - r1 * x0) / (r2 - r1), c1 = x0 - c2;
+            const float e1 = std::exp(r1 * dt), e2 = std::exp(r2 * dt);
+            x = c1 * e1 + c2 * e2;
+            v = c1 * r1 * e1 + c2 * r2 * e2;
+        }
+        value = target + x; velocity = v;
+        if (std::fabs(x) < restX && std::fabs(v) < restV) { value = target; velocity = 0.0f; }
     }
     bool AtRest() const { return value == target && velocity == 0.0f; }
 };
@@ -1544,10 +953,9 @@ std::atomic<uint64_t> g_islandRevealSerial{0};
 void RevealIslandForEvent() { g_islandRevealSerial.fetch_add(1, std::memory_order_release); g_layoutDirty = true; }
 HHOOK g_dismissHook = nullptr;               // WH_MOUSE_LL: click-outside dismiss (on the input thread)
 std::atomic<bool> g_dismissActive{false};    // only act on the mouse hook while the panel is Open
-// The window doesn't resize/reposition to its Open dimensions atomically with g_dismissActive
-// flipping true -- there's a short window where the hook thread's GetWindowRect (in LlMouseProc)
-// can still see the OLD (small, pre-Open) rect and misjudge the very click that opened the panel
-// as "outside" it. Suppress outside-click dismissal for a brief grace period after opening.
+// The panel grows to its Open size over a few frames after g_dismissActive flips true, so the
+// hook thread (LlMouseProc) can still see the OLD (small) panel rect for a moment. Suppress
+// outside-click dismissal for a brief grace period after opening.
 std::atomic<double> g_dismissArmedAt{0.0};
 constexpr double kDismissGraceSeconds = 0.25;
 HHOOK g_keyHook = nullptr;                    // WH_KEYBOARD_LL: volume-key capture
@@ -1730,9 +1138,7 @@ void ReadMemoryUsage(float& usedPct) {
 void ReadNetworkCounters(ULONGLONG& rx, ULONGLONG& tx) {
     rx = tx = 0;
 
-    // Windhawk's bundled MinGW headers expose the older MIB_IFTABLE API reliably,
-    // while MIB_IF_TABLE2/GetIfTable2 are not available in this compiler setup.
-    // Use the compatible API so the mod compiles on the user's Windhawk toolchain.
+    // Classic MIB_IFTABLE API: enough for a throughput meter (local counters only, no connections).
     DWORD size = 0;
     if (GetIfTable(nullptr, &size, FALSE) != ERROR_INSUFFICIENT_BUFFER || size == 0)
         return;
@@ -1806,6 +1212,7 @@ std::wstring FormatRate(double bytesPerSec) {
 struct NotificationItem {
     uint32_t id = 0;
     std::wstring app, title, body, aumid;
+    long long created = 0;   // FILETIME (UTC, 100 ns units) when Windows raised it; 0 = unknown
 };
 
 std::mutex g_notifMutex;
@@ -1890,6 +1297,7 @@ DWORD WINAPI NotificationThreadProc(void*) {
                     }
                     NotificationItem item;
                     item.id = id;
+                    try { item.created = (long long)winrt::clock::to_file_time(un.CreationTime()).value; } catch (...) {}
                     try {
                         auto info = un.AppInfo();
                         item.app = info.DisplayInfo().DisplayName().c_str();
@@ -1948,90 +1356,20 @@ void LaunchByAumid(const std::wstring& aumid) {
 }
 
 // ---------------------------------------------------------------------------
-// Calendar data layer (Outlook published .ics over WinHTTP)
+// Calendar data layer (local only; networking removed)
 // ---------------------------------------------------------------------------
 std::mutex g_calMutex;
 std::vector<IcsEvent> g_calEvents;
 std::atomic<uint64_t> g_calGen{0};  // bumps whenever g_calEvents is replaced (cache invalidation)
-std::atomic<bool> g_calLoaded{false};
-std::atomic<bool> g_calError{false};
-std::atomic<bool> g_calConfigured{false};
 // View/selection state (interaction-owned; persists across root rebuilds). 0 = uninit.
 std::atomic<int> g_calViewYear{0};
 std::atomic<int> g_calViewMonth{0};
 std::atomic<int> g_calSelYear{0};
 std::atomic<int> g_calSelMonth{0};
 std::atomic<int> g_calSelDay{0};
-HANDLE g_calThread = nullptr;
-HANDLE g_calRefreshEvent = nullptr;
 
 std::vector<IcsEvent> CalendarSnapshot() { std::lock_guard lock(g_calMutex); return g_calEvents; }
 
-std::string HttpGetUtf8(const std::wstring& url) {
-    URL_COMPONENTS uc{}; uc.dwStructSize = sizeof(uc);
-    wchar_t host[512] = {}, path[8192] = {}, extra[4096] = {};
-    uc.lpszHostName = host; uc.dwHostNameLength = ARRAYSIZE(host);
-    uc.lpszUrlPath = path; uc.dwUrlPathLength = ARRAYSIZE(path);
-    uc.lpszExtraInfo = extra; uc.dwExtraInfoLength = ARRAYSIZE(extra);
-    if (!WinHttpCrackUrl(url.c_str(), 0, 0, &uc)) return "";
-    host[std::min<DWORD>(uc.dwHostNameLength, ARRAYSIZE(host) - 1)] = 0;
-    path[std::min<DWORD>(uc.dwUrlPathLength, ARRAYSIZE(path) - 1)] = 0;
-    extra[std::min<DWORD>(uc.dwExtraInfoLength, ARRAYSIZE(extra) - 1)] = 0;
-    std::wstring fullPath = std::wstring(path) + extra;  // path + query (?format=j1 etc.)
-    bool https = (uc.nScheme == INTERNET_SCHEME_HTTPS);
-    HINTERNET hSession = WinHttpOpen(L"IslandCommandCenter/1.0", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
-                                     WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
-    if (!hSession) return "";
-    std::string result;
-    if (HINTERNET hConnect = WinHttpConnect(hSession, host, uc.nPort, 0)) {
-        DWORD flags = https ? WINHTTP_FLAG_SECURE : 0;
-        if (HINTERNET hReq = WinHttpOpenRequest(hConnect, L"GET", fullPath.c_str(), nullptr, WINHTTP_NO_REFERER,
-                                                WINHTTP_DEFAULT_ACCEPT_TYPES, flags)) {
-            if (WinHttpSendRequest(hReq, WINHTTP_NO_ADDITIONAL_HEADERS, 0, WINHTTP_NO_REQUEST_DATA, 0, 0, 0) &&
-                WinHttpReceiveResponse(hReq, nullptr)) {
-                for (;;) {
-                    DWORD avail = 0;
-                    if (!WinHttpQueryDataAvailable(hReq, &avail) || avail == 0) break;
-                    std::string chunk(avail, '\0');
-                    DWORD read = 0;
-                    if (WinHttpReadData(hReq, chunk.data(), avail, &read) && read) { chunk.resize(read); result += chunk; }
-                    else break;
-                }
-            }
-            WinHttpCloseHandle(hReq);
-        }
-        WinHttpCloseHandle(hConnect);
-    }
-    WinHttpCloseHandle(hSession);
-    return result;
-}
-
-DWORD WINAPI CalendarThreadProc(void*) {
-    HANDLE waits[2] = {g_stopEvent, g_calRefreshEvent};
-    for (;;) {
-        Settings s = SettingsSnapshot();
-        g_calConfigured = !s.calendarIcsUrl.empty();
-        if (g_calConfigured.load()) {
-            std::string ics = HttpGetUtf8(s.calendarIcsUrl);
-            if (!ics.empty() && ics.find("BEGIN:VCALENDAR") != std::string::npos) {
-                SYSTEMTIME now; GetLocalTime(&now);
-                SYSTEMTIME firstOfMonth = now; firstOfMonth.wDay = 1;
-                SYSTEMTIME w0 = ics_detail::AddDays(firstOfMonth, -45);
-                auto evs = ParseIcsEvents(ics, w0, 210);
-                { std::lock_guard lock(g_calMutex); g_calEvents = std::move(evs); }
-                g_calGen.fetch_add(1);  // invalidate agenda/calendar caches
-                g_calLoaded = true; g_calError = false;
-            } else {
-                g_calError = true; g_calLoaded = true;
-            }
-            TriggerNudge(); g_layoutDirty = true;
-        }
-        int mins = std::max(5, SettingsSnapshot().calendarRefreshMinutes);
-        DWORD wr = WaitForMultipleObjects(2, waits, FALSE, (DWORD)mins * 60000);
-        if (wr == WAIT_OBJECT_0) break;
-    }
-    return 0;
-}
 
 // ---------------------------------------------------------------------------
 // Media (GSMTC) + album art + live audio waveform
@@ -2598,90 +1936,6 @@ void MediaSeek(double fraction) {
 }
 
 // ---------------------------------------------------------------------------
-// Weather (wttr.in over WinHTTP)
-// ---------------------------------------------------------------------------
-struct WeatherState {
-    bool hasData = false;
-    int temp = 0;
-    int code = 0;
-    int feelsLike = 0;
-    int humidity = 0;
-    int windSpeed = 0;          // mph (Fahrenheit) or km/h (Celsius)
-    std::wstring windDir;       // 16-point compass, e.g. "SSW"
-    std::wstring desc, city;
-    double updated = 0.0;
-};
-std::mutex g_weatherMutex;
-WeatherState g_weather;
-HANDLE g_weatherThread = nullptr;
-WeatherState WeatherSnapshot() { std::lock_guard l(g_weatherMutex); return g_weather; }
-
-std::wstring WeatherGlyph(int code) {
-    switch (code) {
-        case 113: return L"☀️";                                   // sunny
-        case 116: return L"⛅";                                         // partly cloudy
-        case 119: case 122: return L"☁️";                         // cloudy
-        case 143: case 248: case 260: return L"\U0001F32B️";           // fog
-        case 200: case 386: case 389: case 392: case 395: return L"⛈️"; // thunder
-    }
-    if (code >= 281 && code <= 377) return L"\U0001F327️";             // rain
-    if (code >= 179 && code <= 230) return L"❄️";                 // snow
-    if (code >= 320 && code <= 395) return L"❄️";                 // snow
-    return L"\U0001F321️";                                            // thermometer
-}
-
-// Extract a JSON string value for `key` after position `from`, tolerating
-// pretty-printed whitespace: "key" <ws> : <ws> "value". (wttr.in j1 is pretty-printed.)
-static std::string JsonStr(const std::string& s, size_t from, const char* key) {
-    std::string needle = std::string("\"") + key + "\"";
-    size_t p = s.find(needle, from);
-    if (p == std::string::npos) return "";
-    p = s.find(':', p + needle.size());
-    if (p == std::string::npos) return "";
-    ++p;
-    while (p < s.size() && (s[p] == ' ' || s[p] == '\t' || s[p] == '\r' || s[p] == '\n')) ++p;
-    if (p >= s.size() || s[p] != '"') return "";  // only string values
-    ++p;
-    size_t e = s.find('"', p);
-    return (e == std::string::npos) ? "" : s.substr(p, e - p);
-}
-
-DWORD WINAPI WeatherThreadProc(void*) {
-    WaitForSingleObject(g_stopEvent, 2500);
-    while (WaitForSingleObject(g_stopEvent, 0) == WAIT_TIMEOUT) {
-        Settings s = SettingsSnapshot();
-        std::wstring url = L"https://wttr.in/";
-        for (wchar_t c : s.weatherCity) url += (c == L' ') ? L'+' : c;
-        url += L"?format=j1";
-        std::string j = HttpGetUtf8(url);
-        size_t cc = j.find("current_condition");
-        if (cc != std::string::npos) {
-            std::string tF = JsonStr(j, cc, "temp_F");
-            std::string tC = JsonStr(j, cc, "temp_C");
-            std::string code = JsonStr(j, cc, "weatherCode");
-            size_t dpos = j.find("weatherDesc", cc);
-            std::string desc = (dpos != std::string::npos) ? JsonStr(j, dpos, "value") : "";
-            WeatherState w;
-            w.hasData = !tF.empty() || !tC.empty();
-            w.temp = atoi((s.weatherFahrenheit ? tF : tC).c_str());
-            w.code = atoi(code.c_str());
-            w.desc = ics_detail::Utf8ToW(desc);
-            w.feelsLike = atoi(JsonStr(j, cc, s.weatherFahrenheit ? "FeelsLikeF" : "FeelsLikeC").c_str());
-            w.humidity = atoi(JsonStr(j, cc, "humidity").c_str());
-            w.windSpeed = atoi(JsonStr(j, cc, s.weatherFahrenheit ? "windspeedMiles" : "windspeedKmph").c_str());
-            w.windDir = ics_detail::Utf8ToW(JsonStr(j, cc, "winddir16Point"));
-            size_t na = j.find("nearest_area");
-            if (na != std::string::npos) { size_t ap = j.find("areaName", na); if (ap != std::string::npos) w.city = ics_detail::Utf8ToW(JsonStr(j, ap, "value")); }
-            w.updated = NowSeconds();
-            { std::lock_guard l(g_weatherMutex); g_weather = w; }
-            TriggerNudge(); g_layoutDirty = true;
-        }
-        WaitForSingleObject(g_stopEvent, 15u * 60u * 1000u);
-    }
-    return 0;
-}
-
-// ---------------------------------------------------------------------------
 // Transient pills (volume / caps lock / clipboard / device) + privacy dots
 // ---------------------------------------------------------------------------
 struct Transient {
@@ -2933,9 +2187,45 @@ struct DrawContext {
         dc->DrawTextW(s.c_str(), static_cast<UINT32>(s.size()), fmt, r, brush, opt);
         brush->SetOpacity(1.0f);
     }
+    // Text that never spills out of `r`: wraps onto at most `maxLines` lines (1 = single line) and
+    // ends with an ellipsis when it does not fit.
+    ComPtr<IDWriteTextLayout> MakeClampedLayout(const std::wstring& s, IDWriteTextFormat* fmt, float w, float h, int maxLines) const {
+        ComPtr<IDWriteTextLayout> L;
+        if (s.empty() || !fmt || !dw ||
+            FAILED(dw->CreateTextLayout(s.c_str(), (UINT32)s.size(), fmt, std::max(1.0f, w), std::max(1.0f, h), &L)) || !L)
+            return nullptr;
+        L->SetWordWrapping(maxLines > 1 ? DWRITE_WORD_WRAPPING_WRAP : DWRITE_WORD_WRAPPING_NO_WRAP);
+        L->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+        L->SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
+        ComPtr<IDWriteInlineObject> ellipsis;
+        if (SUCCEEDED(dw->CreateEllipsisTrimmingSign(L.Get(), &ellipsis))) {
+            DWRITE_TRIMMING trim = {DWRITE_TRIMMING_GRANULARITY_CHARACTER, 0, 0};
+            L->SetTrimming(&trim, ellipsis.Get());
+        }
+        return L;
+    }
+    // Number of lines `s` needs at width `w` (capped at maxLines).
+    int LineCount(const std::wstring& s, IDWriteTextFormat* fmt, float w, int maxLines) const {
+        ComPtr<IDWriteTextLayout> L = MakeClampedLayout(s, fmt, w, 10000.0f, 2);
+        if (!L) return 0;
+        DWRITE_TEXT_METRICS m = {};
+        L->GetMetrics(&m);
+        return (int)std::min<UINT32>(m.lineCount, (UINT32)maxLines);
+    }
+    void TextClamped(const std::wstring& s, IDWriteTextFormat* fmt, D2D1_RECT_F r, ID2D1SolidColorBrush* brush,
+                     float opacity = 1.0f, int maxLines = 1) const {
+        if (!brush) return;
+        ComPtr<IDWriteTextLayout> L = MakeClampedLayout(s, fmt, r.right - r.left, r.bottom - r.top, maxLines);
+        if (!L) return;
+        brush->SetOpacity(opacity);
+        dc->PushAxisAlignedClip(r, D2D1_ANTIALIAS_MODE_ALIASED);
+        dc->DrawTextLayout(D2D1::Point2F(r.left, r.top), L.Get(), brush, D2D1_DRAW_TEXT_OPTIONS_ENABLE_COLOR_FONT);
+        dc->PopAxisAlignedClip();
+        brush->SetOpacity(1.0f);
+    }
 };
 
-enum class PointerPhase { Move, Down, Up, Wheel };
+enum class PointerPhase { Move, Down, Up, Wheel, Cancel };  // Cancel: a gesture took the press over
 struct PointerEvent {
     PointerPhase phase;
     D2D1_POINT_2F pos{};
@@ -2986,6 +2276,15 @@ constexpr D2D1_COLOR_F Black  = {0.000f, 0.000f, 0.000f, 1.0f};
 // Picks the first installed font family (DirectWrite silently substitutes a default face for a
 // missing family, so we must look it up ourselves). Falls back to the LAST name given.
 static std::wstring PickInstalledFont(IDWriteFactory* f, std::initializer_list<const wchar_t*> names) {
+    {   // User-chosen font family (FontFamily in settings.ini), used only when installed
+        PCWSTR custom = Wh_GetStringSetting(L"FontFamily");
+        const std::wstring want = custom ? custom : L"";
+        Wh_FreeStringSetting(custom);
+        ComPtr<IDWriteFontCollection> userColl;
+        UINT32 userIdx = 0; BOOL userFound = FALSE;
+        if (!want.empty() && f && SUCCEEDED(f->GetSystemFontCollection(&userColl)) && userColl &&
+            SUCCEEDED(userColl->FindFamilyName(want.c_str(), &userIdx, &userFound)) && userFound) return want;
+    }
     ComPtr<IDWriteFontCollection> coll;
     if (f && SUCCEEDED(f->GetSystemFontCollection(&coll)) && coll) {
         for (const wchar_t* n : names) {
@@ -3465,11 +2764,9 @@ struct Slider : Widget {
 };
 
 // Forward declarations: definitions live near BuildRoot, alongside the rest of the pill-content
-// helpers (TimeString/DatePillString/weather); CollapsedPill (below) needs them earlier.
+// helpers (TimeString/DatePillString); CollapsedPill (below) needs them earlier.
 std::wstring TimeString();
 std::wstring DatePillString();
-bool WeatherFresh();
-std::wstring WeatherShort();
 
 // Draws album art (or a placeholder glyph) clipped to a CIRCLE inscribed in `rect` -- shared by
 // CollapsedPill, the Expanded hover-peek's now-playing row, and the Open panel's MediaCard, so
@@ -3560,7 +2857,7 @@ struct StudyRuntime {
     double lastTick=0.0, lastPersist=0.0; int lastDisplaySecond=-1; std::wstring runningDate;
 };
 std::map<std::wstring,StudyDayTotals> g_studyHistory; StudyRuntime g_study; bool g_studyLoaded=false;
-std::wstring StudyFilePath(){ wchar_t b[MAX_PATH]={}; DWORD n=GetEnvironmentVariableW(L"LOCALAPPDATA",b,ARRAYSIZE(b)); if(!n||n>=ARRAYSIZE(b)) return L"study-history.txt"; std::wstring d=std::wstring(b)+L"\\IslandCommandCenter"; CreateDirectoryW(d.c_str(),nullptr); return d+L"\\study-history.txt"; }
+std::wstring StudyFilePath(){ return flux::DataFile(L"study-history.txt"); }
 void StudyLoadHistory(){ if(g_studyLoaded)return; g_studyLoaded=true; std::wifstream f(StudyFilePath().c_str()); if(!f)return; std::wstring line; while(std::getline(f,line)){ std::wistringstream ss(line); std::wstring k,a,b; if(!std::getline(ss,k,L'|')||!std::getline(ss,a,L'|')||!std::getline(ss,b,L'|'))continue; try{g_studyHistory[k]={std::stod(a),std::stod(b)};}catch(...){}} }
 void StudySaveHistory(){ StudyLoadHistory(); std::wofstream f(StudyFilePath().c_str(),std::ios::out|std::ios::trunc); if(!f)return; for(const auto& [k,d]:g_studyHistory) f<<k<<L"|"<<d.focusSeconds<<L"|"<<d.stopwatchSeconds<<L"\n"; }
 std::wstring StudyFormatTime(double seconds){ long long t=std::max<long long>(0,(long long)std::llround(seconds)); long long h=t/3600,m=(t/60)%60,s=t%60; wchar_t b[32]={}; if(h>0) swprintf_s(b,L"%lld:%02lld:%02lld",h,m,s); else swprintf_s(b,L"%02lld:%02lld",m,s); return b; }
@@ -3627,33 +2924,29 @@ struct StudyPanel:Widget{
  float lastScale_=1.0f;
 };
 
-// --- CollapsedPill: clock/date + weather + a mini volume element --------------
-// Replaces the old plain divider between the clock and weather with a tiny speaker glyph +
+// --- CollapsedPill: clock/date + a mini volume element ------------------------
+// The divider after the clock is a tiny
 // vertical fill track showing/controlling system volume. It is the pill's ONLY clickable/
 // draggable region while collapsed -- HitTestDeep returns null everywhere else on the pill so a
 // plain click still falls through to Surface::Open() (see the relaxed OnDown guard below).
 struct CollapsedPill : Widget {
     float Measure(const DrawContext& dc, float) override { return 50.0f * dc.scale; }
-    float PreferredWidth(const DrawContext& dc) override {
+    // One layout pass shared by PreferredWidth and Paint: [art] time/date | volume track [waveform].
+    struct PillLayout { float leftW, contentW, totalW; bool study, art, wave; };
+    PillLayout PillMetrics(const DrawContext& dc, const MediaState& m) const {
         const float s = dc.scale;
-        MediaState m = MediaSnapshot();
-        const bool studyLive = StudyRunning();
-        float leftW = studyLive ? dc.MeasureWidth(dc.fPill, StudyCollapsedText())
-                                : std::max(dc.MeasureWidth(dc.fPill, TimeString()),
-                                           dc.MeasureWidth(dc.fPillSub, DatePillString()));
-        // No glyph here (see Paint) -- the vertical fill track alone is the divider AND the
-        // volume indicator, so it stays slim instead of budgeting space for an icon.
-        float total = 16.0f * s + leftW + 12.0f * s + kTrackW * s + 12.0f * s;
-        if (WeatherFresh()) total += 12.0f * s + dc.MeasureWidth(dc.fPill, WeatherShort());
-        total += 16.0f * s;
-        // Now-playing indicator: album art prepended on the left, a live waveform appended on
-        // the right while actually playing -- both widen the pill (it glides to the new width via
-        // the render loop's normal spring, no separate animation needed here).
-        if (m.active) {
-            total += kArtSize * s + kArtGap * s;
-            if (m.playing) total += kArtGap * s + kWaveW * s;
-        }
-        return total;
+        PillLayout L{};
+        L.study = StudyRunning();
+        L.leftW = L.study ? dc.MeasureWidth(dc.fPill, StudyCollapsedText())
+                          : std::max(dc.MeasureWidth(dc.fPill, TimeString()), dc.MeasureWidth(dc.fPillSub, DatePillString()));
+        L.contentW = L.leftW + 12.0f * s + kTrackW * s + 12.0f * s;
+        L.art = m.active;
+        L.wave = m.active && m.playing;
+        L.totalW = L.contentW + (L.art ? (kArtSize + kArtGap) * s : 0.0f) + (L.wave ? (kArtGap + kWaveW) * s : 0.0f);
+        return L;
+    }
+    float PreferredWidth(const DrawContext& dc) override {
+        return PillMetrics(dc, MediaSnapshot()).totalW + 32.0f * dc.scale;  // 16 px breathing room each side
     }
     Widget* HitTestDeep(D2D1_POINT_2F p) override {
         if (!visible) return nullptr;
@@ -3702,21 +2995,10 @@ struct CollapsedPill : Widget {
         const float s = dc.scale;
         const D2D1_RECT_F b = bounds;
         MediaState m = MediaSnapshot();
-        const bool studyLive = StudyRunning();
-        const float leftW = studyLive ? dc.MeasureWidth(dc.fPill, StudyCollapsedText())
-                                      : std::max(dc.MeasureWidth(dc.fPill, TimeString()),
-                                                 dc.MeasureWidth(dc.fPillSub, DatePillString()));
-        const bool wx = WeatherFresh();
-        const float weatherW = wx ? dc.MeasureWidth(dc.fPill, WeatherShort()) : 0.0f;
-        const float trackW = kTrackW * s;
-        float contentW = leftW + 12.0f * s + trackW + 12.0f * s;
-        if (wx) contentW += 12.0f * s + weatherW;
-        const bool showArt = m.active;
-        const bool showWave = m.active && m.playing;
-        float totalW = contentW;
-        if (showArt) totalW += kArtSize * s + kArtGap * s;
-        if (showWave) totalW += kArtGap * s + kWaveW * s;
-        const float blockX0 = b.left + (W(b) - totalW) * 0.5f;  // start of the whole centered block
+        const PillLayout L = PillMetrics(dc, m);
+        const bool studyLive = L.study, showArt = L.art, showWave = L.wave;
+        const float leftW = L.leftW, trackW = kTrackW * s;
+        const float blockX0 = b.left + (W(b) - L.totalW) * 0.5f;  // start of the whole centered block
         const float lx = blockX0 + (showArt ? kArtSize * s + kArtGap * s : 0.0f);  // time/date start
 
         if (showArt) {
@@ -3757,15 +3039,7 @@ struct CollapsedPill : Widget {
         // beyond the now-slim track horizontally so it's still an easy drag/click target.
         hotspot_ = D2D1::RectF(trackX - 12.0f * s, b.top, trackX + trackW + 12.0f * s, b.bottom);
 
-        float afterX = trackX + trackW;
-        if (wx) {
-            const float wxX = afterX + 12.0f * s;
-            dc.Text(WeatherShort(), dc.fPill, D2D1::RectF(wxX, b.top, wxX + weatherW, b.bottom), dc.text, 0.92f,
-                    DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER,
-                    D2D1_DRAW_TEXT_OPTIONS_ENABLE_COLOR_FONT);
-            afterX = wxX + weatherW;
-        }
-
+        const float afterX = trackX + trackW;
         if (showWave) {
             const float waveX = afterX + kArtGap * s;
             D2D1_RECT_F wf = D2D1::RectF(waveX, b.top + 14.0f * s, waveX + kWaveW * s, b.bottom - 14.0f * s);
@@ -3797,6 +3071,7 @@ struct Button : Widget {
     float Measure(const DrawContext& dc, float) override { return height * dc.scale; }
     bool OnPointer(const PointerEvent& e, bool& wantsCapture) override {
         wantsCapture = false;
+        if (e.phase == PointerPhase::Cancel) { pressed = false; return true; }
         if (e.phase == PointerPhase::Down) { pressed = true; return true; }
         if (e.phase == PointerPhase::Up) { pressed = false; if (onClick) onClick(); return true; }
         return false;
@@ -3820,24 +3095,61 @@ struct Button : Widget {
 };
 
 // --- NotifRow (a single notification card) -----------------------------------
+// iOS-style card: a colored app badge with the app's initial, app name + relative time on the first
+// line, the title, then up to two lines of body text. Hovering reveals a close button in place of
+// the time; clicking the card opens the app.
+std::wstring RelativeTime(long long fileTimeUtc) {
+    if (fileTimeUtc <= 0) return L"";
+    FILETIME ft; GetSystemTimeAsFileTime(&ft);
+    const long long nowFt = ((long long)ft.dwHighDateTime << 32) | ft.dwLowDateTime;
+    const long long sec = std::max(0LL, (nowFt - fileTimeUtc) / 10000000LL);
+    if (sec < 60) return L"now";
+    if (sec < 3600) return std::to_wstring(sec / 60) + L"m ago";
+    if (sec < 86400) return std::to_wstring(sec / 3600) + L"h ago";
+    return sec < 2 * 86400 ? std::wstring(L"Yesterday") : std::to_wstring(sec / 86400) + L"d ago";
+}
+// Stable per-app badge color (same app = same color every time).
+D2D1_COLOR_F AppBadgeColor(const std::wstring& app) {
+    static const D2D1_COLOR_F kColors[] = {ios::Blue, ios::Purple, ios::Orange, ios::Green, ios::Red,
+                                           {0.35f, 0.78f, 0.98f, 1.0f}, {1.0f, 0.22f, 0.37f, 1.0f}, {0.37f, 0.36f, 0.90f, 1.0f}};
+    uint32_t h = 2166136261u;
+    for (wchar_t c : app) h = (h ^ (uint32_t)towlower(c)) * 16777619u;
+    return kColors[h % ARRAYSIZE(kColors)];
+}
 struct NotifRow : Widget {
     uint32_t id = 0;
     std::wstring app, title, body, aumid;
+    long long created = 0;
     std::function<void(uint32_t)> onDismiss;
     std::function<void(const std::wstring&)> onActivate;  // aumid
-    float height = 60.0f;
 
-    float Measure(const DrawContext& dc, float) override { return height * dc.scale; }
+    static constexpr float kPad = 12.0f, kBadge = 34.0f, kGap = 7.0f;
+    float Measure(const DrawContext& dc, float width) override {
+        const float s = dc.scale;
+        const float textW = width - (kPad * 2.0f + kBadge + 10.0f) * s;
+        bodyLines_ = body.empty() ? 0 : std::max(1, dc.LineCount(body, dc.fBody, textW, 2));
+        return (kPad + 16.0f + 21.0f + bodyLines_ * 17.0f + kPad + kGap) * s;
+    }
+    D2D1_RECT_F Card() const { D2D1_RECT_F c = bounds; c.bottom -= kGap * lastScale_; return c; }
+    D2D1_RECT_F CloseRect() const {
+        const D2D1_RECT_F c = Card();
+        const float s = lastScale_, d = 22.0f * s;
+        return D2D1::RectF(c.right - kPad * s - d, c.top + 8.0f * s, c.right - kPad * s, c.top + 8.0f * s + d);
+    }
     bool InX(D2D1_POINT_2F p) const {
-        return p.x >= bounds.right - 32.0f * lastScale_ && p.y <= bounds.top + 34.0f * lastScale_;
+        D2D1_RECT_F r = CloseRect();
+        const float slop = 6.0f * lastScale_;  // generous target
+        return p.x >= r.left - slop && p.x <= r.right + slop && p.y >= r.top - slop && p.y <= r.bottom + slop;
     }
     bool OnPointer(const PointerEvent& e, bool& wantsCapture) override {
         wantsCapture = false;
-        if (e.phase == PointerPhase::Down) { armedDismiss_ = InX(e.pos); return true; }
+        if (e.phase == PointerPhase::Cancel) { pressed_ = armedDismiss_ = false; return true; }
+        if (e.phase == PointerPhase::Down) { pressed_ = true; armedDismiss_ = InX(e.pos); return true; }
         if (e.phase == PointerPhase::Up) {
+            pressed_ = false;
             if (armedDismiss_ && InX(e.pos)) { armedDismiss_ = false; if (onDismiss) onDismiss(id); return true; }
             armedDismiss_ = false;
-            if (onActivate && !aumid.empty()) onActivate(aumid);
+            if (onActivate && !aumid.empty()) { onActivate(aumid); if (g_hwnd) PostMessageW(g_hwnd, WM_APP_DISMISS, 0, 0); }
             return true;
         }
         return false;
@@ -3845,30 +3157,48 @@ struct NotifRow : Widget {
     void Paint(DrawContext& dc) override {
         lastScale_ = dc.scale;
         const float s = dc.scale;
-        D2D1_RECT_F card = bounds; card.bottom -= 5.0f * s;
-        D2D1_ROUNDED_RECT rr = D2D1::RoundedRect(card, 14.0f * s, 14.0f * s);
-        dc.card->SetOpacity(0.07f);
+        const D2D1_RECT_F card = Card();
+        const bool hov = dc.CursorIn(card);
+        const D2D1_ROUNDED_RECT rr = D2D1::RoundedRect(card, 18.0f * s, 18.0f * s);
+        dc.card->SetOpacity(pressed_ ? 0.17f : (hov ? 0.13f : 0.085f));
         dc.dc->FillRoundedRectangle(rr, dc.card);
         dc.card->SetOpacity(1.0f);
+        dc.border->SetOpacity(0.7f);
+        dc.dc->DrawRoundedRectangle(rr, dc.border, 1.0f);
+        dc.border->SetOpacity(1.0f);
 
-        D2D1_RECT_F appR = D2D1::RectF(card.left + 12.0f * s, card.top + 7.0f * s,
-                                       card.right - 30.0f * s, card.top + 23.0f * s);
-        dc.Text(app, dc.fSmall, appR, dc.accent, 0.92f);
+        // App badge: rounded square in the app's color with its initial.
+        const D2D1_RECT_F badge = D2D1::RectF(card.left + kPad * s, card.top + kPad * s,
+                                              card.left + (kPad + kBadge) * s, card.top + (kPad + kBadge) * s);
+        dc.dc->FillRoundedRectangle(D2D1::RoundedRect(badge, 9.0f * s, 9.0f * s), dc.Tint(AppBadgeColor(app), 0.92f));
+        const std::wstring initial = app.empty() ? std::wstring(L"\x2022") : std::wstring(1, (wchar_t)towupper(app[0]));
+        dc.Text(initial, dc.fTitle, badge, dc.Tint(ios::White), 1.0f, DWRITE_TEXT_ALIGNMENT_CENTER);
 
-        std::wstring line = title;
-        if (!body.empty()) line += L"   " + body;
-        D2D1_RECT_F bodyR = D2D1::RectF(card.left + 12.0f * s, card.top + 24.0f * s,
-                                        card.right - 12.0f * s, card.bottom - 6.0f * s);
-        dc.Text(line, dc.fBody, bodyR, dc.text, 0.92f,
-                DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
-
-        D2D1_RECT_F xr = D2D1::RectF(card.right - 30.0f * s, card.top + 6.0f * s,
-                                     card.right - 8.0f * s, card.top + 28.0f * s);
-        DrawIcon(dc, L"@xmark", IconBox((xr.left + xr.right) * 0.5f, (xr.top + xr.bottom) * 0.5f, 10.0f * s), dc.muted,
-                 armedDismiss_ ? 1.0f : 0.6f);
+        const float tx = badge.right + 10.0f * s, right = card.right - kPad * s;
+        float y = card.top + (kPad - 2.0f) * s;
+        // Line 1: app name, then the time (or the close button while hovered).
+        const D2D1_RECT_F xr = CloseRect();
+        dc.TextClamped(app.empty() ? std::wstring(L"Notification") : app, dc.fSmall,
+                       D2D1::RectF(tx, y, xr.left - 6.0f * s, y + 16.0f * s), dc.muted, 0.9f);
+        if (hov) {
+            const float rad = W(xr) * 0.5f;
+            dc.card->SetOpacity(InX(dc.cursor) ? 0.26f : 0.16f);
+            dc.dc->FillEllipse(D2D1::Ellipse(D2D1::Point2F(xr.left + rad, xr.top + rad), rad, rad), dc.card);
+            dc.card->SetOpacity(1.0f);
+            DrawIcon(dc, L"@xmark", IconBox(xr.left + rad, xr.top + rad, 10.0f * s), dc.text, armedDismiss_ ? 1.0f : 0.85f);
+        } else {
+            dc.Text(RelativeTime(created), dc.fSmall, D2D1::RectF(xr.left - 40.0f * s, y, right, y + 16.0f * s), dc.muted, 0.7f,
+                    DWRITE_TEXT_ALIGNMENT_TRAILING);
+        }
+        y += 16.0f * s;
+        dc.TextClamped(title, dc.fTitle, D2D1::RectF(tx, y, right, y + 21.0f * s), dc.text, 0.97f);
+        y += 21.0f * s;
+        if (bodyLines_ > 0)
+            dc.TextClamped(body, dc.fBody, D2D1::RectF(tx, y, right, y + bodyLines_ * 17.0f * s + 1.0f), dc.muted, 0.92f, bodyLines_);
     }
    private:
-    bool armedDismiss_ = false;
+    bool armedDismiss_ = false, pressed_ = false;
+    int bodyLines_ = 0;
     float lastScale_ = 1.0f;
 };
 
@@ -3883,14 +3213,7 @@ struct TaskItem {
     std::wstring text;
 };
 
-std::wstring TasksFilePath() {
-    wchar_t buf[MAX_PATH] = {};
-    DWORD n = GetEnvironmentVariableW(L"LOCALAPPDATA", buf, ARRAYSIZE(buf));
-    if (!n || n >= ARRAYSIZE(buf)) return L"tasks.txt";
-    std::wstring dir = std::wstring(buf) + L"\\IslandCommandCenter";
-    CreateDirectoryW(dir.c_str(), nullptr);
-    return dir + L"\\tasks.txt";
-}
+std::wstring TasksFilePath() { return flux::DataFile(L"tasks.txt"); }
 
 std::atomic<uint64_t> g_dataGen{1};  // bumped on every task/expense save; widgets reload when it changes
 
@@ -4613,7 +3936,7 @@ static bool Run(HWND owner, const std::wstring& initial, std::wstring& result, c
     if (!s.fCap || !s.fLab || !s.fIn || !s.fHint) return false;
 
     static bool registered = false;
-    static const wchar_t* kClass = L"IslandGlassPrompt";
+    static const wchar_t* kClass = L"FluxIsland.GlassPrompt";
     if (!registered) {
         WNDCLASSEXW wc = {};
         wc.cbSize = sizeof(wc); wc.lpfnWndProc = WndProc; wc.hInstance = GetModuleHandleW(nullptr);
@@ -4927,10 +4250,10 @@ DWORD WINAPI FocusOverlayThreadProc(void*) {
     HINSTANCE inst = GetModuleHandleW(nullptr);
     WNDCLASSEXW wc = {};
     wc.cbSize = sizeof(wc); wc.lpfnWndProc = FocusWndProc; wc.hInstance = inst;
-    wc.lpszClassName = L"IslandFocusOverlay"; wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+    wc.lpszClassName = L"FluxIsland.FocusOverlay"; wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
     RegisterClassExW(&wc);
     FocusState fs;
-    HWND hwnd = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_LAYERED, L"IslandFocusOverlay", L"Focus", WS_POPUP,
+    HWND hwnd = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_LAYERED, L"FluxIsland.FocusOverlay", L"Focus", WS_POPUP,
                                 0, 0, 100, 100, nullptr, nullptr, inst, nullptr);
     if (hwnd) {
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, (LONG_PTR)&fs);
@@ -4950,7 +4273,7 @@ DWORD WINAPI FocusOverlayThreadProc(void*) {
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);
         DestroyWindow(hwnd);
     }
-    UnregisterClassW(L"IslandFocusOverlay", inst);
+    UnregisterClassW(L"FluxIsland.FocusOverlay", inst);
     CoUninitialize();
     return 0;
 }
@@ -5428,43 +4751,91 @@ struct AppMixer : Widget {
 };
 
 // One-tap Windows actions (iOS Control Center tiles).
+// Control-center style shortcut grid: 2 rows x 4 round buttons. Launching shortcuts also closes the
+// panel (the action happens elsewhere); the mic toggle keeps it open so its state change is visible.
+void SendWinV() {  // Windows clipboard history
+    INPUT in[4] = {};
+    for (INPUT& i : in) i.type = INPUT_KEYBOARD;
+    in[0].ki.wVk = VK_LWIN; in[1].ki.wVk = 'V';
+    in[2].ki.wVk = 'V'; in[2].ki.dwFlags = KEYEVENTF_KEYUP;
+    in[3].ki.wVk = VK_LWIN; in[3].ki.dwFlags = KEYEVENTF_KEYUP;
+    SendInput(ARRAYSIZE(in), in, sizeof(INPUT));
+}
 struct QuickActions : Widget {
     float lastScale_ = 1.0f;
+    int pressed_ = -1;
+    static constexpr int kCols = 4, kTiles = 8;
     struct Tile { const wchar_t* label; const wchar_t* icon; };
-    static constexpr int kTiles = 5;
-
-    float Measure(const DrawContext& dc, float) override { return 88.0f * dc.scale; }
-    D2D1_RECT_F TileRect(int i, float s) const {
-        const float gap = 6.0f * s;
-        const float w = (W(bounds) - 8.0f * s - gap * (kTiles - 1)) / (float)kTiles;
-        const float x = bounds.left + 4.0f * s + (float)i * (w + gap);
-        return D2D1::RectF(x, bounds.top + 28.0f * s, x + w, bounds.top + 84.0f * s);
+    static const Tile& TileAt(int i) {
+        static const Tile kTileDefs[kTiles] = {
+            {L"Lock", L"@lock"},        {L"Screenshot", L"@viewfinder"}, {L"Mic", L"@mic"},          {L"Clipboard", L"@copy"},
+            {L"Files", L"@folder"},     {L"Task Mgr", L"@chart.bar"},    {L"Alerts", L"@bell"},      {L"Settings", L"@sliders"}};
+        return kTileDefs[i];
+    }
+    float Measure(const DrawContext& dc, float) override { return (26.0f + 2.0f * 72.0f) * dc.scale; }
+    D2D1_RECT_F Cell(int i, float s) const {
+        const float cw = W(bounds) / (float)kCols;
+        const float x = bounds.left + (float)(i % kCols) * cw, y = bounds.top + 26.0f * s + (float)(i / kCols) * 72.0f * s;
+        return D2D1::RectF(x, y, x + cw, y + 72.0f * s);
+    }
+    D2D1_POINT_2F Center(int i, float s) const {
+        const D2D1_RECT_F c = Cell(i, s);
+        return D2D1::Point2F((c.left + c.right) * 0.5f, c.top + 25.0f * s);
+    }
+    int HitTile(D2D1_POINT_2F p, float s) const {
+        for (int i = 0; i < kTiles; ++i) {
+            const D2D1_POINT_2F c = Center(i, s);
+            const float dx = p.x - c.x, dy = p.y - c.y, r = 27.0f * s;
+            if (dx * dx + dy * dy <= r * r) return i;
+        }
+        return -1;
+    }
+    static void Run(int i) {
+        bool close = true;
+        switch (i) {
+            case 0: LockWorkStation(); break;
+            case 1: RunShellAsync(L"ms-screenclip:"); break;
+            case 2: MicToggleRequest(); close = false; break;
+            case 3: SendWinV(); break;
+            case 4: RunShellAsync(L"explorer.exe"); break;
+            case 5: RunShellAsync(L"taskmgr.exe"); break;
+            case 6: RunShellAsync(L"ms-actioncenter:"); break;
+            case 7: RunShellAsync(L"ms-settings:"); break;
+        }
+        g_layoutDirty = true;
+        if (close && g_hwnd) PostMessageW(g_hwnd, WM_APP_DISMISS, 0, 0);
     }
     bool OnPointer(const PointerEvent& e, bool& wc) override {
         wc = false;
-        if (e.phase == PointerPhase::Down) return true;
+        if (e.phase == PointerPhase::Cancel) { pressed_ = -1; return true; }
+        if (e.phase == PointerPhase::Down) { pressed_ = HitTile(e.pos, lastScale_); return true; }
         if (e.phase != PointerPhase::Up) return false;
-        for (int i = 0; i < kTiles; ++i) {
-            if (!PtIn2(e.pos, TileRect(i, lastScale_))) continue;
-            switch (i) {
-                case 0: LockWorkStation(); break;
-                case 1: RunShellAsync(L"ms-screenclip:"); break;
-                case 2: RunShellAsync(L"ms-settings:"); break;
-                case 3: RunShellAsync(L"taskmgr.exe"); break;
-                case 4: MicToggleRequest(); g_layoutDirty = true; break;
-            }
-            return true;
-        }
+        const int hit = HitTile(e.pos, lastScale_);
+        if (hit >= 0 && hit == pressed_) Run(hit);
+        pressed_ = -1;
         return true;
     }
     void Paint(DrawContext& dc) override {
         lastScale_ = dc.scale;
         const float s = dc.scale;
-        dc.Text(L"Quick actions", dc.fTitle, D2D1::RectF(bounds.left + 4*s, bounds.top, bounds.right - 4*s, bounds.top + 22*s), dc.text, 0.95f);
-        const int mic = g_micMuted.load();
-        const Tile tiles[kTiles] = {
-            {L"Lock", L"@lock"}, {L"Snip", L"@viewfinder"}, {L"Settings", L"@sliders"}, {L"Tasks", L"@chart.bar"},
-            {mic == 1 ? L"Muted" : L"Mic", mic == 1 ? L"@mic.slash" : L"@mic"}};
+        dc.Text(L"Shortcuts", dc.fTitle, D2D1::RectF(bounds.left + 4*s, bounds.top, bounds.right - 4*s, bounds.top + 22*s), dc.text, 0.95f);
+        const bool micMuted = g_micMuted.load() == 1;
+        for (int i = 0; i < kTiles; ++i) {
+            const D2D1_POINT_2F c = Center(i, s);
+            const bool hov = HitTile(dc.cursor, s) == i, down = pressed_ == i;
+            const bool micOff = i == 2 && micMuted;
+            const float r = (down ? 21.0f : 23.0f) * s;  // pressed buttons sink a little
+            const D2D1_ELLIPSE el = D2D1::Ellipse(c, r, r);
+            if (micOff) dc.dc->FillEllipse(el, dc.Tint(ios::Red, hov ? 0.95f : 0.85f));
+            else { dc.card->SetOpacity(down ? 0.24f : (hov ? 0.17f : 0.11f)); dc.dc->FillEllipse(el, dc.card); dc.card->SetOpacity(1.0f); }
+            const Tile& t = TileAt(i);
+            DrawIcon(dc, micOff ? L"@mic.slash" : t.icon, IconBox(c.x, c.y, 20.0f * s), micOff ? dc.Tint(ios::White) : dc.text, 0.95f);
+            const D2D1_RECT_F cell = Cell(i, s);
+            dc.Text(micOff ? L"Muted" : t.label, dc.fSmall, D2D1::RectF(cell.left, c.y + 27.0f * s, cell.right, c.y + 43.0f * s),
+                    dc.text, 0.78f, DWRITE_TEXT_ALIGNMENT_CENTER);
+        }
+    }
+};
         for (int i = 0; i < kTiles; ++i) {
             const D2D1_RECT_F r = TileRect(i, s);
             const bool hov = dc.CursorIn(r);
@@ -5544,14 +4915,7 @@ struct ClipboardList : Widget {
 // v2.6 additions: Notification page, Quick Notes, File Shelf, Water + Habit tracker, and a
 // low-frequency watcher thread for Wi-Fi / Bluetooth popups + water reminders.
 // ===========================================================================
-static std::wstring IslandFile(const wchar_t* name) {
-    wchar_t buf[MAX_PATH] = {};
-    DWORD n = GetEnvironmentVariableW(L"LOCALAPPDATA", buf, ARRAYSIZE(buf));
-    if (!n || n >= ARRAYSIZE(buf)) return name;
-    std::wstring dir = std::wstring(buf) + L"\\IslandCommandCenter";
-    CreateDirectoryW(dir.c_str(), nullptr);
-    return dir + L"\\" + name;
-}
+static std::wstring IslandFile(const wchar_t* name) { return flux::DataFile(name); }
 static std::wstring ShortText(std::wstring t, size_t n) {
     for (auto& c : t) if (c == L'\n' || c == L'\r' || c == L'\t') c = L' ';
     if (t.size() > n) { t.resize(n); t += L"\x2026"; }
@@ -5934,11 +5298,11 @@ DWORD WINAPI WatchThreadProc(void*) {
     return 0;
 }
 
-// ---- Alerts page header (title + Clear all) -------------------------------------------------------
+// ---- Alerts page header: title, count chip, "Clear all" capsule ---------------------------------------
 struct NotifHeader : Widget {
     float lastScale_ = 1.0f;
-    float Measure(const DrawContext& dc, float) override { return 28.0f * dc.scale; }
-    D2D1_RECT_F ClearRect(float s) const { return D2D1::RectF(bounds.right - 76*s, bounds.top, bounds.right - 2*s, bounds.top + 24*s); }
+    float Measure(const DrawContext& dc, float) override { return 30.0f * dc.scale; }
+    D2D1_RECT_F ClearRect(float s) const { return D2D1::RectF(bounds.right - 78*s, bounds.top + 3*s, bounds.right - 2*s, bounds.top + 27*s); }
     bool OnPointer(const PointerEvent& e, bool& wc) override {
         wc = false;
         if (e.phase == PointerPhase::Down) return true;
@@ -5954,12 +5318,21 @@ struct NotifHeader : Widget {
         lastScale_ = dc.scale;
         const float s = dc.scale;
         const size_t n = NotificationsSnapshot().size();
-        dc.Text(L"Notifications", dc.fTitle, D2D1::RectF(bounds.left + 4*s, bounds.top, bounds.right - 80*s, bounds.top + 24*s), dc.text, 0.95f);
-        if (n) {
-            const D2D1_RECT_F cr = ClearRect(s);
-            dc.Text(L"Clear all", dc.fSmall, cr, dc.CursorIn(cr) ? dc.Tint(ios::Red) : dc.accent, 0.95f,
-                    DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-        }
+        const std::wstring title = L"Notifications";
+        const float tw = dc.MeasureWidth(dc.fTitle, title);
+        dc.Text(title, dc.fTitle, D2D1::RectF(bounds.left + 4*s, bounds.top, bounds.left + 4*s + tw + 2*s, bounds.top + 30*s), dc.text, 0.96f);
+        if (!n) return;
+        const std::wstring cnt = std::to_wstring(n);
+        const float cw = std::max(20.0f * s, dc.MeasureWidth(dc.fSmall, cnt) + 12.0f * s);
+        const D2D1_RECT_F chip = D2D1::RectF(bounds.left + 12*s + tw, bounds.top + 6*s, bounds.left + 12*s + tw + cw, bounds.top + 24*s);
+        dc.dc->FillRoundedRectangle(D2D1::RoundedRect(chip, 9*s, 9*s), dc.Tint(ios::Blue, 0.9f));
+        dc.Text(cnt, dc.fSmall, chip, dc.Tint(ios::White), 1.0f, DWRITE_TEXT_ALIGNMENT_CENTER);
+        const D2D1_RECT_F cr = ClearRect(s);
+        const bool hov = dc.CursorIn(cr);
+        dc.card->SetOpacity(hov ? 0.18f : 0.10f);
+        dc.dc->FillRoundedRectangle(D2D1::RoundedRect(cr, 12*s, 12*s), dc.card);
+        dc.card->SetOpacity(1.0f);
+        dc.Text(L"Clear all", dc.fSmall, cr, hov ? dc.Tint(ios::Red) : dc.text, 0.92f, DWRITE_TEXT_ALIGNMENT_CENTER);
     }
 };
 
@@ -6812,6 +6185,9 @@ struct ScrollContainer : Widget {
     float viewportMax = 240.0f;
     float gap = 6.0f;
     const DrawContext* layoutDc = nullptr;
+    bool dragY_ = false;
+    float dragStartY_ = 0.0f, dragStartScroll_ = 0.0f, lastY_ = 0.0f, vy_ = 0.0f;
+    double lastYT_ = 0.0;
 
     Widget* Add(std::unique_ptr<Widget> w) {
         w->parent = this;
@@ -6849,6 +6225,39 @@ struct ScrollContainer : Widget {
     }
     void OnWheel(float wheel) {
         scroll.target = scroll.target - wheel;  // wheel>0 = up
+    }
+    // Touch-style drag scrolling (see Surface::OnMove): follows the pointer, rubber-bands past the
+    // ends, and flings on release.
+    bool CanScroll() const { return contentHeight - H(bounds) > 1.0f; }
+    void BeginDragY(float y) {
+        dragY_ = true; dragStartY_ = lastY_ = y; dragStartScroll_ = scroll.value; vy_ = 0.0f; lastYT_ = NowSeconds();
+        scroll.target = scroll.value; scroll.velocity = 0.0f;
+    }
+    void DragYTo(float y) {
+        const float maxScroll = std::max(0.0f, contentHeight - H(bounds));
+        float v = dragStartScroll_ - (y - dragStartY_);
+        if (v < 0.0f) v *= 0.4f;
+        if (v > maxScroll) v = maxScroll + (v - maxScroll) * 0.4f;
+        scroll.value = scroll.target = v; scroll.velocity = 0.0f;
+        const double now = NowSeconds();
+        const float dt = (float)std::max(0.001, now - lastYT_);
+        vy_ = 0.7f * vy_ + 0.3f * ((y - lastY_) / dt);
+        lastY_ = y; lastYT_ = now;
+        g_layoutDirty = true;
+    }
+    bool OnPointer(const PointerEvent& e, bool& wc) override {
+        wc = false;
+        if (!dragY_) return false;
+        if (e.phase == PointerPhase::Move) { DragYTo(e.pos.y); return true; }
+        if (e.phase == PointerPhase::Up) {
+            DragYTo(e.pos.y);
+            dragY_ = false;
+            const float v = (NowSeconds() - lastYT_ > 0.08) ? 0.0f : vy_;
+            scroll.target = scroll.value - v * 0.30f;  // fling: coast ~0.3 s worth of the release speed
+            g_layoutDirty = true;
+            return true;
+        }
+        return false;
     }
     bool Tick(float dt) override {
         scroll.Step(dt, 220.0f, 26.0f);
@@ -6893,15 +6302,16 @@ int g_pagerPage = 0;  // remembered across rebuilds (render thread only)
 struct PagedContainer : Widget {
     std::vector<std::unique_ptr<ScrollContainer>> pages;
     std::vector<std::wstring> titles;
-    SpringValue pos;               // current position in page units: 0 .. N-1
+    SpringValue pos = [] { SpringValue v; v.restX = 0.001f; v.restV = 0.01f; return v; }();  // position in page units: 0 .. N-1
     int page = 0;                  // target page
     float fixedHeight = 440.0f;    // device pixels (already scaled at build time)
     const DrawContext* layoutDc = nullptr;
     bool dragging = false;
     float dragStartX = 0.0f, dragStartPos = 0.0f, lastX = 0.0f, vx = 0.0f;
     double lastT = 0.0, lastWheelT = -1.0;
-    bool settle = false;
-    float lastWheelDir = 0.0f;
+    bool settle = false;          // a trackpad swipe is in progress (snaps once it goes quiet)
+    float wheelStartPos = 0.0f;   // pager position when that swipe began
+    float wheelV = 0.0f;          // its smoothed speed, pages / s (positive = toward the next page)
 
     ScrollContainer* AddPage(const wchar_t* title) {
         auto sc = std::make_unique<ScrollContainer>();
@@ -6943,6 +6353,7 @@ struct PagedContainer : Widget {
     }
     void DragTo(float x) {
         if (!dragging) return;
+        if (x == lastX && NowSeconds() - lastT < 0.004) return;  // duplicate event: keep the measured speed
         const float w0 = std::max(1.0f, W(bounds));
         float p = dragStartPos - (x - dragStartX) / w0;
         const float hi = (float)(Count() - 1);
@@ -6955,20 +6366,44 @@ struct PagedContainer : Widget {
         lastX = x; lastT = now;
         g_layoutDirty = true;
     }
+    // Where a swipe lands: one page at most per gesture (like iOS), chosen by a flick (speed) or by
+    // having dragged a quarter of the page; otherwise it springs back. The release speed is carried
+    // into the settle spring, so a flick keeps its momentum instead of restarting from rest.
+    void Land(float startPos, float velPages, float flickSpeed, float dragShare) {
+        const int from = (int)std::lround(startPos);
+        const float moved = pos.value - (float)from;
+        int to = from;
+        if (std::fabs(velPages) > flickSpeed) to = from + (velPages > 0.0f ? 1 : -1);
+        else if (std::fabs(moved) > dragShare) to = from + (moved > 0.0f ? 1 : -1);
+        GoTo(to);
+        pos.velocity = Clamp(velPages, -6.0f, 6.0f);
+    }
     void EndDrag() {
         if (!dragging) return;
         dragging = false;
         const float w0 = std::max(1.0f, W(bounds));
-        const float velPages = -vx / w0;              // pages per second (positive = toward the next page)
-        GoTo((int)std::lround(pos.value + Clamp(velPages * 0.18f, -0.9f, 0.9f)));  // project where the flick would land
+        // A pointer that rested before release has no fling left.
+        const float v = (NowSeconds() - lastT > 0.08) ? 0.0f : vx;
+        Land(dragStartPos, -v / w0, 0.45f, 0.25f);
     }
-    // Trackpad two-finger swipe / Shift+wheel: positive = toward the next page.
+    // Horizontal wheel (trackpad two-finger swipe, tilt wheel, Shift+wheel); positive = next page.
+    // Whole notches (a real mouse wheel) step exactly one page; trackpad deltas follow the fingers and
+    // snap with the same flick/distance rule as a drag once the gesture goes quiet.
     void WheelH(float notches) {
         dragging = false;
-        const float dp = notches * 0.30f;
+        const double now = NowSeconds();
+        if (std::fabs(notches) >= 0.999f && std::fabs(notches - std::round(notches)) < 0.001f) {
+            settle = false;
+            GoTo(page + (notches > 0.0f ? 1 : -1));
+            return;
+        }
+        if (!settle) { wheelStartPos = (float)page; wheelV = 0.0f; lastWheelT = now; }
+        const float dp = notches * 0.45f;
+        const float dt = (float)std::max(0.004, now - lastWheelT);
+        wheelV = 0.6f * wheelV + 0.4f * (dp / dt);
         pos.value = Clamp(pos.value + dp, -0.25f, (float)(Count() - 1) + 0.25f);
         pos.target = pos.value; pos.velocity = 0.0f;
-        lastWheelT = NowSeconds(); lastWheelDir = dp; settle = true;
+        lastWheelT = now; settle = true;
         g_layoutDirty = true;
     }
 
@@ -6980,9 +6415,9 @@ struct PagedContainer : Widget {
     }
     bool Tick(float dt) override {
         if (dragging) return true;
-        if (settle && NowSeconds() - lastWheelT > 0.14) {  // the trackpad swipe ended -> snap to a page
+        if (settle && NowSeconds() - lastWheelT > 0.09) {  // the trackpad swipe ended -> snap to a page
             settle = false;
-            GoTo((int)std::lround(pos.value + Clamp(lastWheelDir, -1.0f, 1.0f) * 0.22f));
+            Land(wheelStartPos, wheelV, 1.2f, 0.25f);
         }
         pos.Step(dt, 260.0f, 24.0f);  // slightly under-damped: a small settle bounce like iOS
         return !pos.AtRest() || settle;
@@ -7082,7 +6517,7 @@ class Renderer {
             D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_PREMULTIPLIED),
             0.0f, 0.0f, D2D1_RENDER_TARGET_USAGE_GDI_COMPATIBLE);
         if (FAILED(d2dFactory_->CreateDCRenderTarget(&props, &target_))) return false;
-        return CreateBackingBitmap(360, 96);
+        return true;  // the backing DIB is created by the first SetStage
     }
     void Shutdown() {
         fHuge_.Reset(); fTitle_.Reset(); fBody_.Reset(); fSmall_.Reset(); fPill_.Reset(); fPillSub_.Reset(); fGlyph_.Reset();
@@ -7132,36 +6567,42 @@ class Renderer {
         return nullptr;
     }
 
-    // Begin a frame. `contentW/H` is the current (animating) size we PRESENT; `targetW/H` is the
-    // spring's destination and `settled` says the morph is done. To keep the expand/collapse morph
-    // smooth we size the backing DIB to the TARGET (allocated once per morph) and only present the
-    // current size from its top-left — this eliminates the per-frame CreateDIBSection realloc +
-    // shrink/grow GDI churn that made resizing choppy. Returns the inner content rect.
-    bool BeginFrame(const Settings& settings, const BackdropPreset& backdrop, int contentW, int contentH,
-                    int targetW, int targetH, bool settled, float scale, float themeT, D2D1_RECT_F& innerOut) {
-        const float padX = kRenderPadX * scale, padY = kRenderPadY * scale;
-        const int pxW = std::max(1, static_cast<int>(std::ceil(contentW + padX * 2.0f)));  // present
-        const int pxH = std::max(1, static_cast<int>(std::ceil(contentH + padY * 2.0f)));
-        const int aW = std::max(1, static_cast<int>(std::ceil(std::max(contentW, targetW) + padX * 2.0f)));
-        const int aH = std::max(1, static_cast<int>(std::ceil(std::max(contentH, targetH) + padY * 2.0f)));
-        // Grow the DIB straight to the target on the first morph frame; never realloc mid-morph;
-        // shrink it back to the exact present size only once the spring has settled.
-        const int needW = settled ? pxW : std::max(aW, bitmapWidth_);
-        const int needH = settled ? pxH : std::max(aH, bitmapHeight_);
-        if (needW != bitmapWidth_ || needH != bitmapHeight_) {
-            if (!CreateBackingBitmap(needW, needH)) return false;
+    // ---- Fixed stage ----------------------------------------------------------------------------
+    // The overlay window is a FIXED-size "stage" big enough for the largest panel (plus spring
+    // overshoot, shadow and glow). The panel morphs inside it; the window itself never moves or
+    // resizes during an animation. (Earlier builds resized the window at the start and at the end of
+    // every morph with SetWindowPos, which is not atomic with UpdateLayeredWindow: for one frame the
+    // old bitmap showed at the new size/position -- the hitch on open and on close.) Fully transparent
+    // stage pixels are click-through (per-pixel-alpha hit testing), so the stage costs nothing to the
+    // desktop. Returns false only if the backing bitmap could not be allocated.
+    bool SetStage(const Settings& s, int width, int height) {
+        width = std::max(1, width); height = std::max(1, height);
+        const POINT org = StageOrigin(s, width, height);
+        const bool resized = width != bitmapWidth_ || height != bitmapHeight_;
+        if (resized && !CreateBackingBitmap(width, height)) return false;
+        const bool moved = org.x != stageOrg_.x || org.y != stageOrg_.y;
+        stageOrg_ = org;
+        if (resized || moved) fullPresent_ = true;
+        if (resized || moved || g_layoutDirty.exchange(false)) {
+            // z-order / topmost only; position and size are applied atomically by UpdateLayeredWindowIndirect.
+            SetWindowPos(hwnd_, s.alwaysOnTop ? HWND_TOPMOST : HWND_NOTOPMOST, 0, 0, 0, 0,
+                         SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER | SWP_SHOWWINDOW);
         }
-        // Resize/reposition the window whenever the PRESENT size changes (each morph frame) or on
-        // an external layout change (settings / display change).
-        // Size/position the WINDOW to the (stable) DIB size, not the animating size. Because the DIB
-        // is held at max(current,target) for the whole morph, the window never repositions per-frame
-        // — the panel + content animate WITHIN a fixed window. This is what kills the horizontal
-        // sub-pixel jitter of the clock text (the window's centered x-position was rounding
-        // independently of the content origin every frame). At rest DIB == content, so no margin.
-        if (bitmapWidth_ != presentW_ || bitmapHeight_ != presentH_ || g_layoutDirty.exchange(false)) {
-            PositionOverlayWindow(settings, bitmapWidth_, bitmapHeight_);
-            presentW_ = bitmapWidth_; presentH_ = bitmapHeight_;
-        }
+        return true;
+    }
+    POINT StageOrigin() const { return stageOrg_; }
+    D2D1_SIZE_F StageSize() const { return D2D1::SizeF((float)bitmapWidth_, (float)bitmapHeight_); }
+
+    // Begin a frame. Only `dirty` (stage coordinates) is cleared and redrawn -- the union of the last
+    // and the current panel footprint -- so a small pill animating inside the big stage stays cheap.
+    bool BeginFrame(const BackdropPreset& backdrop, float themeT, D2D1_RECT_F dirty) {
+        if (fullPresent_) dirty = D2D1::RectF(0, 0, (float)bitmapWidth_, (float)bitmapHeight_);
+        dirty.left = std::floor(std::max(0.0f, dirty.left));
+        dirty.top = std::floor(std::max(0.0f, dirty.top));
+        dirty.right = std::ceil(std::min((float)bitmapWidth_, dirty.right));
+        dirty.bottom = std::ceil(std::min((float)bitmapHeight_, dirty.bottom));
+        if (dirty.right <= dirty.left || dirty.bottom <= dirty.top) dirty = D2D1::RectF(0, 0, 1, 1);
+        dirty_ = dirty;
         RECT rc = {0, 0, bitmapWidth_, bitmapHeight_};
         if (FAILED(target_->BindDC(memDc_, &rc))) return false;
         EnsureBrushes();  // device-dependent: must be created after BindDC
@@ -7172,31 +6613,37 @@ class Renderer {
                 bPanel_->SetColor(D2D1::ColorF(backdrop.fr, backdrop.fg, backdrop.fb, backdrop.fa));
         }
         // Foreground palette follows the theme position computed by the caller's ThemeEngine
-        // (auto/dark/light/adaptive) BEFORE this frame — see the render loop.
+        // (auto/dark/light/adaptive) BEFORE this frame -- see the render loop.
         ApplyThemeBrushes(themeT);
         target_->BeginDraw();
+        target_->PushAxisAlignedClip(dirty_, D2D1_ANTIALIAS_MODE_ALIASED);
         target_->Clear(D2D1::ColorF(0, 0.0f));
-        innerOut = D2D1::RectF(padX, padY, (float)bitmapWidth_ - padX, (float)bitmapHeight_ - padY);
         return true;
     }
     // `visibility` is the temp-hide fade (1 = fully visible, 0 = fully hidden); folded in
-    // multiplicatively alongside PillOpacity/BackdropStyle so hiding fades the ENTIRE island
-    // (panel + content) smoothly rather than an abrupt show/hide.
+    // multiplicatively alongside PillOpacity/BackdropStyle so hiding fades the ENTIRE island.
     bool EndFrame(const Settings& settings, float visibility) {
+        target_->PopAxisAlignedClip();
         if (FAILED(target_->EndDraw())) return false;
         POINT src = {0, 0};
-        SIZE size = {presentW_, presentH_};  // present the current size from the DIB's top-left
-        RECT win = {}; GetWindowRect(hwnd_, &win);
-        POINT dst = {win.left, win.top};
+        POINT dst = stageOrg_;
+        SIZE size = {bitmapWidth_, bitmapHeight_};
         BLENDFUNCTION blend = {};
         blend.BlendOp = AC_SRC_OVER;
-        // PillOpacity and a BackdropStyle's own tint alpha must not compound (they were multiplying,
-        // making backdrop styles look far more washed out than their tint alone suggests). PillOpacity
-        // only applies to the plain solid panel (backdrop disabled); an active style's tint is authoritative.
+        // PillOpacity only applies to the plain solid panel (backdrop disabled); an active style's tint
+        // alpha is authoritative (multiplying both made styled panels look washed out).
         float finalAlpha = (!settings.backdropEnabled ? Clamp(settings.pillOpacity, 0.35f, 1.0f) : 1.0f) * visibility;
-        blend.SourceConstantAlpha = static_cast<BYTE>(finalAlpha * 255.0f);
+        blend.SourceConstantAlpha = static_cast<BYTE>(finalAlpha * 255.0f + 0.5f);
         blend.AlphaFormat = AC_SRC_ALPHA;
-        return UpdateLayeredWindow(hwnd_, nullptr, &dst, &size, memDc_, &src, 0, &blend, ULW_ALPHA) != FALSE;
+        const RECT dr = {(LONG)dirty_.left, (LONG)dirty_.top, (LONG)dirty_.right, (LONG)dirty_.bottom};
+        UPDATELAYEREDWINDOWINFO info = {};
+        info.cbSize = sizeof(info);
+        info.hdcSrc = memDc_; info.pptDst = &dst; info.psize = &size; info.pptSrc = &src;
+        info.pblend = &blend; info.dwFlags = ULW_ALPHA;
+        info.prcDirty = fullPresent_ ? nullptr : &dr;
+        const bool ok = UpdateLayeredWindowIndirect(hwnd_, &info) != FALSE;
+        if (ok) fullPresent_ = false;
+        return ok;
     }
 
     void DrawPanelSurface(D2D1_RECT_F inner) {
@@ -7207,7 +6654,7 @@ class Renderer {
     }
 
    private:
-    void PositionOverlayWindow(const Settings& s, int width, int height);
+    POINT StageOrigin(const Settings& s, int width, int height) const;
 
     bool CreateBackingBitmap(int width, int height) {
         if (oldBitmap_) { SelectObject(memDc_, oldBitmap_); oldBitmap_ = nullptr; }
@@ -7319,8 +6766,10 @@ class Renderer {
     uint64_t artGen_ = 0;
     HDC memDc_ = nullptr;
     HBITMAP dib_ = nullptr, oldBitmap_ = nullptr;
-    int bitmapWidth_ = 0, bitmapHeight_ = 0;   // allocated DIB size (may exceed the presented size)
-    int presentW_ = 0, presentH_ = 0;          // size actually shown via UpdateLayeredWindow
+    int bitmapWidth_ = 0, bitmapHeight_ = 0;   // DIB size == stage (window) size
+    POINT stageOrg_ = {INT_MIN, INT_MIN};      // stage (window) position on screen
+    D2D1_RECT_F dirty_{};                      // region cleared + presented this frame
+    bool fullPresent_ = true;                  // next present covers the whole stage
     float lastScale_ = 0.0f;
 };
 
@@ -7431,19 +6880,17 @@ RECT GetAnchorWorkRect(const Settings& s) {
     GetMonitorInfoW(GetAnchorMonitor(s), &mi);
     return mi.rcWork;
 }
-void Renderer::PositionOverlayWindow(const Settings& s, int width, int height) {
+POINT Renderer::StageOrigin(const Settings& s, int width, int height) const {
     RECT work = GetAnchorWorkRect(s);
     int x = work.left + (work.right - work.left - width) / 2;
     int y = work.top + 8;
     switch (s.position) {
-        case Position::TopLeft:      x = work.left + 16; y = work.top + 8; break;
-        case Position::TopRight:     x = work.right - width - 16; y = work.top + 8; break;
-        case Position::BottomCenter: x = work.left + (work.right - work.left - width) / 2; y = work.bottom - height - 40; break;
+        case Position::TopLeft:      x = work.left + 16; break;
+        case Position::TopRight:     x = work.right - width - 16; break;
+        case Position::BottomCenter: y = work.bottom - height - 40; break;
         default: break;
     }
-    x += s.offsetX; y += s.offsetY;
-    HWND z = s.alwaysOnTop ? HWND_TOPMOST : HWND_NOTOPMOST;
-    SetWindowPos(hwnd_, z, x, y, width, height, SWP_NOACTIVATE | SWP_NOOWNERZORDER | SWP_SHOWWINDOW);
+    return POINT{x + s.offsetX, y + s.offsetY};
 }
 
 // ===========================================================================
@@ -7474,7 +6921,7 @@ void Renderer::PositionOverlayWindow(const Settings& s, int width, int height) {
 // in the chain fails (or the user disables transparency effects), the host
 // stays hidden and the panel falls back to the dense tint-only presets.
 // ===========================================================================
-constexpr wchar_t kBlurWindowClass[] = L"Windhawk.IslandCommandCenter.Blur";
+constexpr wchar_t kBlurWindowClass[] = L"FluxIsland.Blur";
 
 LRESULT CALLBACK BlurHostWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
     if (msg == WM_NCHITTEST) return HTTRANSPARENT;  // input always falls through
@@ -7639,9 +7086,10 @@ class BackdropBlurHost {
         return !failed_;
     }
 
-    // After the frame's panel rect is known: clip the blur to the (animating) rounded panel rect,
-    // mirror the overlay window's rect, and keep the companion directly beneath it in z-order.
-    void SyncGeometry(HWND overlay, D2D1_RECT_F panelR, float radius) {
+    // After the frame's panel rect is known: clip the blur to the (animating) rounded panel rect and
+    // keep the companion directly beneath the overlay. The companion covers the same fixed stage as the
+    // overlay, so during a morph only the clip changes -- the window never moves (no blur/panel desync).
+    void SyncGeometry(HWND overlay, const RECT& stage, D2D1_RECT_F panelR, float radius) {
         if (!host_ || failed_) return;
         try {  // clip BEFORE the first show so no unclipped blur ever flashes
             clip_.Left(panelR.left);
@@ -7654,15 +7102,13 @@ class BackdropBlurHost {
             clip_.BottomLeftRadius(r);
             clip_.BottomRightRadius(r);
         } catch (...) {}
-        RECT wr;
-        if (!GetWindowRect(overlay, &wr)) return;
-        const bool moved = memcmp(&wr, &lastRect_, sizeof(RECT)) != 0;
-        // Reassert the sandwich whenever the overlay moved, we were hidden, or another window
+        const bool moved = memcmp(&stage, &lastRect_, sizeof(RECT)) != 0;
+        // Reassert the sandwich whenever the stage moved, we were hidden, or another window
         // slipped between the overlay and the blur host.
         if (moved || !shown_ || GetWindow(overlay, GW_HWNDNEXT) != host_) {
-            SetWindowPos(host_, overlay, wr.left, wr.top, wr.right - wr.left, wr.bottom - wr.top,
+            SetWindowPos(host_, overlay, stage.left, stage.top, stage.right - stage.left, stage.bottom - stage.top,
                          SWP_NOACTIVATE | SWP_NOOWNERZORDER | SWP_SHOWWINDOW);
-            lastRect_ = wr;
+            lastRect_ = stage;
             shown_ = true;
         }
     }
@@ -7744,7 +7190,7 @@ class BackdropBlurHost {
             DispatcherQueueOptions dqo{sizeof(DispatcherQueueOptions), DQTYPE_THREAD_CURRENT,
                                        DQTAT_COM_NONE};
             HRESULT hr = CreateDispatcherQueueController(
-                dqo, reinterpret_cast<PDISPATCHERQUEUECONTROLLER*>(winrt::put_abi(controller_)));
+                dqo, reinterpret_cast<ABI::Windows::System::IDispatcherQueueController**>(winrt::put_abi(controller_)));
             if (FAILED(hr)) {
                 Wh_Log(L"Backdrop blur: CreateDispatcherQueueController failed (0x%08X)",
                        (unsigned)hr);
@@ -7955,8 +7401,10 @@ class Surface {
    public:
     SurfaceState state = SurfaceState::Collapsed;
 
-    void BuildFor(SurfaceState s, const DrawContext& dc) {
+    // `crossFade`: keep the old tree painting (fading out) for a moment instead of cutting it.
+    void BuildFor(SurfaceState s, const DrawContext& dc, bool crossFade = false) {
         if (captureTarget_) ReleaseCapture();  // don't leak OS capture if we rebuild mid-drag
+        if (crossFade && root_) { outgoing_ = std::move(root_); outgoingSince_ = NowSeconds(); }
         state = s;
         root_ = BuildRoot(s, dc);
         captureTarget_ = nullptr;
@@ -8006,22 +7454,27 @@ class Surface {
     float LockedW() const { return lockedW_; }
     float LockedH() const { return lockedH_; }
 
-    void Layout(const DrawContext& dc, D2D1_RECT_F inner) {
+    // Lay the tree out at the LOCKED (settled) content size in `content` (the target rect, anchored
+    // like the panel), so it never re-flows at intermediate morph sizes -- the animating panel simply
+    // reveals it. The origin is snapped to whole device pixels so text keeps the same sub-pixel phase
+    // every frame (a shifting fractional origin makes DirectWrite re-rasterize: shimmer).
+    void Layout(const DrawContext& dc, D2D1_RECT_F content) {
         SetLayoutDc(root_.get(), &dc);
         if (!root_) return;
-        // Lay out at the LOCKED (settled) content size, centered in the animating inner rect, so
-        // the tree never re-flows at intermediate morph sizes — it is simply revealed by the
-        // growing panel (the caller clips to inner). SNAP the origin to whole device pixels and keep
-        // the width CONSTANT (lockedW_) so the clock/text glyphs keep the same sub-pixel phase every
-        // frame; a fractional, per-frame-shifting origin makes DirectWrite re-rasterize them, which
-        // reads as horizontal shimmer/blur during the morph. At rest inner == the locked size.
-        float lw = lockedW_ > 0 ? lockedW_ : W(inner);
-        float lh = lockedH_ > 0 ? lockedH_ : H(inner);
-        float left = std::floor((inner.left + inner.right - lw) * 0.5f + 0.5f);
-        float top  = std::floor(inner.top + 0.5f);
-        root_->Layout(D2D1::RectF(left, top, left + lw, top + lh));
+        const float left = std::floor(content.left + 0.5f), top = std::floor(content.top + 0.5f);
+        root_->Layout(D2D1::RectF(left, top, left + W(content), top + H(content)));
     }
     void Paint(DrawContext& dc) { if (root_) root_->Paint(dc); }
+
+    // The previous state's tree, still laid out where it was, fading out over kOutgoingSeconds.
+    static constexpr double kOutgoingSeconds = 0.16;
+    float OutgoingAlpha(double now) const {
+        if (!outgoing_) return 0.0f;
+        const float t = (float)Clamp((now - outgoingSince_) / kOutgoingSeconds, 0.0, 1.0);
+        return 1.0f - t * t * (3.0f - 2.0f * t);
+    }
+    void PaintOutgoing(DrawContext& dc) { if (outgoing_) outgoing_->Paint(dc); }
+    void DropOutgoingIfDone(double now) { if (outgoing_ && now - outgoingSince_ >= kOutgoingSeconds) outgoing_.reset(); }
 
     bool Tick(float dt) { return root_ ? TickTree(root_.get(), dt) : false; }
 
@@ -8031,20 +7484,32 @@ class Surface {
             bool wc; captureTarget_->OnPointer(e, wc);
             return;
         }
-        // Swipe arbitration: a press that started on plain content and then moves mostly sideways becomes a
-        // page swipe (the pressed widget's click is cancelled). Widgets that capture the pointer on Down
-        // (sliders, the seek bar, the app mixer) never reach this -- they own their horizontal drags.
-        if (pressed_ && swipePager_ && state == SurfaceState::Open) {
-            const float dx = e.pos.x - downPos_.x, dy = e.pos.y - downPos_.y;
-            const float thr = 9.0f * std::max(1.0f, builtScale_);
-            if (std::fabs(dx) > thr && std::fabs(dx) > std::fabs(dy) * 1.25f) {
-                captureTarget_ = swipePager_;
-                pressTarget_ = nullptr;
-                SetCapture(g_hwnd);
-                swipePager_->BeginDrag(downPos_.x);
-                swipePager_->DragTo(e.pos.x);
-            }
+        // Gesture arbitration: once a press on plain content moves past a small slop, the dominant
+        // axis decides -- sideways becomes a page swipe, up/down drag-scrolls the page (touch-style).
+        // The pressed widget gets a Cancel so it drops its pressed state and fires no click. Widgets
+        // that capture on Down (sliders, seek bar, app mixer) never reach this; they own their drags.
+        if (!pressed_ || state != SurfaceState::Open) return;
+        const float dx = e.pos.x - downPos_.x, dy = e.pos.y - downPos_.y;
+        const float slop = 6.0f * std::max(1.0f, builtScale_);
+        if (std::fabs(dx) < slop && std::fabs(dy) < slop) return;
+        Widget* takeOver = nullptr;
+        if (swipePager_ && std::fabs(dx) > std::fabs(dy) * 1.1f) {
+            takeOver = swipePager_;
+            swipePager_->BeginDrag(downPos_.x);
+            swipePager_->DragTo(e.pos.x);
+        } else if (std::fabs(dy) > std::fabs(dx) * 1.1f) {
+            Widget* w = pressTarget_ ? pressTarget_ : (root_ ? root_->HitTestDeep(downPos_) : nullptr);
+            while (w && !w->AsScroll()) w = w->parent;
+            ScrollContainer* sc = w ? w->AsScroll() : nullptr;
+            if (sc && sc->CanScroll()) { takeOver = sc; sc->BeginDragY(downPos_.y); sc->DragYTo(e.pos.y); }
         }
+        pressed_ = false;  // decided: no second arbitration for this press
+        // Moved past the slop: it is a drag, not a tap -- whatever was pressed must not click.
+        if (pressTarget_) { bool wc; pressTarget_->OnPointer({PointerPhase::Cancel, e.pos}, wc); }
+        pressTarget_ = nullptr;
+        if (!takeOver) return;
+        captureTarget_ = takeOver;
+        SetCapture(g_hwnd);
     }
     // Hit-tests unconditionally (not just when Open): outside Open, only CollapsedPill's mini
     // volume hotspot ever returns a non-null, capture-requesting hit (a plain Custom leaf's base
@@ -8171,7 +7636,7 @@ class Surface {
     // Apply a queued state change (rebuilds root). Returns true if changed.
     bool ApplyPendingState(const DrawContext& dc) {
         if (!pendingState_.has_value() || *pendingState_ == state) { pendingState_.reset(); return false; }
-        BuildFor(*pendingState_, dc);
+        BuildFor(*pendingState_, dc, /*crossFade=*/true);
         pendingState_.reset();
         return true;
     }
@@ -8222,6 +7687,8 @@ class Surface {
     }
 
     std::unique_ptr<Widget> root_;
+    std::unique_ptr<Widget> outgoing_;    // previous state's tree during a cross-fade (paint only)
+    double outgoingSince_ = 0.0;
     Widget* captureTarget_ = nullptr;
     Widget* pressTarget_ = nullptr;
     PagedContainer* swipePager_ = nullptr;  // pager under the pointer-down, if a swipe could start there
@@ -8265,56 +7732,9 @@ std::wstring DateStringLong() {
     GetDateFormatEx(LOCALE_NAME_USER_DEFAULT, 0, &t, L"dddd, MMMM d", buf, ARRAYSIZE(buf), nullptr);
     return buf;
 }
-bool WeatherFresh() { WeatherState w = WeatherSnapshot(); return w.hasData && NowSeconds() - w.updated <= 7200.0; }
-std::wstring WeatherShort() {
-    WeatherState w = WeatherSnapshot();
-    if (!w.hasData) return L"";
-    return WeatherGlyph(w.code) + L"  " + std::to_wstring(w.temp) + L"\x00B0";
-}
-// Secondary weather line for the hover peek: "Feels 83°   ·   Humidity 8%   ·   11 mph SSW".
-std::wstring WeatherDetail() {
-    WeatherState w = WeatherSnapshot();
-    if (!w.hasData) return L"";
-    std::wstring s = L"Feels " + std::to_wstring(w.feelsLike) + L"\x00B0";
-    s += L"    \x00B7    Humidity " + std::to_wstring(w.humidity) + L"%";
-    if (w.windSpeed > 0) {
-        s += L"    \x00B7    " + std::to_wstring(w.windSpeed) +
-             (SettingsSnapshot().weatherFahrenheit ? L" mph" : L" km/h");
-        if (!w.windDir.empty()) s += L" " + w.windDir;
-    }
-    return s;
-}
-// The next N not-yet-ended events for TODAY ONLY (no spillover into future days), excluding
-// all-day events, sorted by start time. Cached (render thread only) by calendar generation +
-// minute so it isn't recomputed from the full ~289-event store on every hover frame.
-std::vector<IcsEvent> NextUpcomingEvents(int maxN) {
-    static uint64_t cGen = (uint64_t)-1; static int cMin = -1; static int cN = -1;
-    static std::vector<IcsEvent> cache;
-    uint64_t gen = g_calGen.load(); int mk = ClockMinuteKey();
-    if (gen == cGen && mk == cMin && maxN == cN) return cache;
-    cGen = gen; cMin = mk; cN = maxN;
-    auto stamp = [](const SYSTEMTIME& st) {
-        FILETIME f{}; SystemTimeToFileTime(&st, &f);
-        ULARGE_INTEGER u; u.LowPart = f.dwLowDateTime; u.HighPart = f.dwHighDateTime; return u.QuadPart;
-    };
-    SYSTEMTIME nowSt; GetLocalTime(&nowSt);
-    unsigned long long nowU = stamp(nowSt);
-    std::vector<IcsEvent> out;
-    for (auto& e : CalendarSnapshot()) {
-        if (e.allDay) continue;
-        if (!(e.start.wYear == nowSt.wYear && e.start.wMonth == nowSt.wMonth && e.start.wDay == nowSt.wDay)) continue;
-        unsigned long long endU = stamp(e.end.wYear ? e.end : e.start);
-        if (endU > nowU) out.push_back(e);
-    }
-    std::sort(out.begin(), out.end(), [&](const IcsEvent& a, const IcsEvent& b) { return stamp(a.start) < stamp(b.start); });
-    if ((int)out.size() > maxN) out.resize(maxN);
-    cache = std::move(out);
-    return cache;
-}
-
 std::unique_ptr<Widget> Surface::BuildRoot(SurfaceState s, const DrawContext& dc) {
     if (s == SurfaceState::Collapsed) {
-        // [ time / date ]  |  volume glyph+track  |  weather — time is the hero with a small bold
+        // [ time / date ]  |  volume track — time is the hero with a small bold
         // date sub-text beneath; the old plain divider is now the mini volume element.
         return std::make_unique<CollapsedPill>();
     }
@@ -8361,18 +7781,11 @@ std::unique_ptr<Widget> Surface::BuildRoot(SurfaceState s, const DrawContext& dc
 
     if (s == SurfaceState::Expanded) {
         auto v = std::make_unique<Custom>();
-        // Height grows to fit the weather detail line + the mini "Up next" list.
+        // Height grows to fit the now-playing row.
         v->measure = [](const DrawContext& d, float) {
-            bool wf = WeatherFresh();
-            int n = (int)NextUpcomingEvents(3).size();
             float h = 12.0f + 44.0f + 26.0f;      // pad + clock + date
-            if (wf) h += 26.0f + 22.0f;           // weather main + detail line
             h += 30.0f;                           // volume readout (always shown while hovering)
             if (MediaSnapshot().active) h += 34.0f;  // compact now-playing row
-            if (n > 0) {
-                h += 10.0f + 1.0f + 10.0f + 20.0f;    // divider + "Up next" header
-                h += n * 24.0f;                         // actual event rows only
-            }
             h += 12.0f;                           // bottom pad
             return h * d.scale;
         };
@@ -8383,15 +7796,6 @@ std::unique_ptr<Widget> Surface::BuildRoot(SurfaceState s, const DrawContext& dc
             y += 44 * sc;
             d.Text(DateStringLong(), d.fBody, D2D1::RectF(b.left, y, b.right, y + 22 * sc), d.muted, 0.8f, DWRITE_TEXT_ALIGNMENT_CENTER);
             y += 26 * sc;
-            if (WeatherFresh()) {
-                WeatherState w = WeatherSnapshot();
-                std::wstring line = WeatherShort() + (w.desc.empty() ? L"" : L"   " + w.desc);
-                d.Text(line, d.fTitle, D2D1::RectF(b.left, y, b.right, y + 26 * sc), d.text, 0.92f,
-                       DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER, D2D1_DRAW_TEXT_OPTIONS_ENABLE_COLOR_FONT);
-                y += 26 * sc;
-                d.Text(WeatherDetail(), d.fSmall, D2D1::RectF(b.left, y, b.right, y + 18 * sc), d.muted, 0.7f, DWRITE_TEXT_ALIGNMENT_CENTER);
-                y += 22 * sc;
-            }
             // Volume readout (read-only feedback, no click handling): always visible while
             // hovering so a wheel-scroll here (Surface::OnWheel routes it while state != Open) is
             // actually visible -- the Collapsed pill's draggable glyph+track is a much smaller
@@ -8425,56 +7829,6 @@ std::unique_ptr<Widget> Surface::BuildRoot(SurfaceState s, const DrawContext& dc
                 d.Text(artistLine, d.fSmall, D2D1::RectF(tx, y + 15.0f * sc, b.right - 20.0f * sc, y + 29.0f * sc), d.muted, 0.75f);
                 y += 34.0f * sc;
             }
-            auto evs = NextUpcomingEvents(3);
-            if (!evs.empty()) {
-                d.dc->FillRectangle(D2D1::RectF(b.left + 24 * sc, y + 5 * sc, b.right - 24 * sc, y + 6 * sc), d.divider);
-                y += 16 * sc;
-            }
-            SYSTEMTIME nowSt; GetLocalTime(&nowSt);
-            // Live countdown to the next event, shown inline in the header ("Up next · in 1 hr
-            // 5 min") so the next commitment is glanceable without doing clock math; "now" once
-            // it has started, omitted beyond 24h where the row's weekday prefix reads better.
-            std::wstring rel;
-            if (!evs.empty() && !evs.front().allDay) {
-                FILETIME fn, fe; SYSTEMTIME es = evs.front().start;
-                SystemTimeToFileTime(&nowSt, &fn); SystemTimeToFileTime(&es, &fe);
-                long long diffMin = ((((long long)fe.dwHighDateTime << 32) | fe.dwLowDateTime) -
-                                     (((long long)fn.dwHighDateTime << 32) | fn.dwLowDateTime)) / 600000000LL;
-                if (diffMin <= 0) rel = L"now";
-                else if (diffMin < 24 * 60) {
-                    const long long hr = diffMin / 60, mn = diffMin % 60;
-                    rel = L"in ";
-                    if (hr > 0) { rel += std::to_wstring(hr) + L" hr"; if (mn > 0) rel += L" " + std::to_wstring(mn) + L" min"; }
-                    else rel += std::to_wstring(mn) + L" min";
-                }
-            }
-            if (!evs.empty()) {
-                D2D1_RECT_F hdr = D2D1::RectF(b.left + 20 * sc, y, b.right - 20 * sc, y + 16 * sc);
-                d.Text(L"Up next", d.fSmall, hdr, d.muted, 0.55f);
-                if (!rel.empty()) {
-                    const float upW = d.MeasureWidth(d.fSmall, L"Up next");
-                    const std::wstring sep = L"  \x00B7  ";
-                    const float sepW = d.MeasureWidth(d.fSmall, sep);
-                    d.Text(sep, d.fSmall, D2D1::RectF(hdr.left + upW, y, hdr.right, y + 16 * sc), d.muted, 0.55f);
-                    d.Text(rel, d.fSmall, D2D1::RectF(hdr.left + upW + sepW, y, hdr.right, y + 16 * sc), d.accent, 0.9f);
-                }
-                y += 20 * sc;
-                for (auto& e : evs) {
-                    bool sameDay = (e.start.wYear == nowSt.wYear && e.start.wMonth == nowSt.wMonth && e.start.wDay == nowSt.wDay);
-                    wchar_t tm[24] = {};
-                    if (e.allDay) wcscpy_s(tm, L"All day");
-                    else { SYSTEMTIME es = e.start; GetTimeFormatEx(LOCALE_NAME_USER_DEFAULT, TIME_NOSECONDS, &es, nullptr, tm, ARRAYSIZE(tm)); }
-                    std::wstring when = tm;
-                    if (!sameDay) {  // prefix the weekday so tomorrow's times aren't mistaken for past ones
-                        wchar_t dd[16] = {}; GetDateFormatEx(LOCALE_NAME_USER_DEFAULT, 0, &e.start, L"ddd", dd, ARRAYSIZE(dd), nullptr);
-                        when = std::wstring(dd) + L" " + tm;
-                    }
-                    d.dc->FillRoundedRectangle(D2D1::RoundedRect(D2D1::RectF(b.left + 20 * sc, y + 4 * sc, b.left + 22.5f * sc, y + 20 * sc), 1.2f * sc, 1.2f * sc), d.accent);
-                    d.Text(when, d.fSmall, D2D1::RectF(b.left + 30 * sc, y, b.left + 140 * sc, y + 22 * sc), d.muted, 0.8f);
-                    d.Text(e.subject, d.fBody, D2D1::RectF(b.left + 144 * sc, y, b.right - 16 * sc, y + 22 * sc), d.text, 0.92f);
-                    y += 24 * sc;
-                }
-            }
         };
         return v;
     }
@@ -8492,16 +7846,6 @@ std::unique_ptr<Widget> Surface::BuildRoot(SurfaceState s, const DrawContext& dc
         d.Text(TimeString(), d.fHuge, clock, d.text, 0.97f, DWRITE_TEXT_ALIGNMENT_LEADING);
         D2D1_RECT_F date = D2D1::RectF(b.left, b.top + 40.0f * d.scale, b.right, b.bottom);
         d.Text(DateStringLong(), d.fBody, date, d.muted, 0.8f, DWRITE_TEXT_ALIGNMENT_LEADING);
-        if (WeatherFresh()) {
-            D2D1_RECT_F wr = D2D1::RectF(b.right - 130.0f * d.scale, b.top + 4.0f * d.scale, b.right, b.top + 30.0f * d.scale);
-            d.Text(WeatherShort(), d.fTitle, wr, d.text, 0.92f, DWRITE_TEXT_ALIGNMENT_TRAILING,
-                   DWRITE_PARAGRAPH_ALIGNMENT_CENTER, D2D1_DRAW_TEXT_OPTIONS_ENABLE_COLOR_FONT);
-            WeatherState w = WeatherSnapshot();
-            if (!w.city.empty()) {
-                D2D1_RECT_F cr = D2D1::RectF(b.right - 150.0f * d.scale, b.top + 30.0f * d.scale, b.right, b.top + 48.0f * d.scale);
-                d.Text(w.city, d.fSmall, cr, d.muted, 0.6f, DWRITE_TEXT_ALIGNMENT_TRAILING);
-            }
-        }
     };
     panel->Add(std::move(header));
 
@@ -8557,6 +7901,7 @@ std::unique_ptr<Widget> Surface::BuildRoot(SurfaceState s, const DrawContext& dc
         for (const auto& n : notifs) {
             auto row = std::make_unique<NotifRow>();
             row->id = n.id; row->app = n.app; row->title = n.title; row->body = n.body; row->aumid = n.aumid;
+            row->created = n.created;
 #if ICC_HAS_NOTIFICATION_LISTENER
             row->onDismiss = [](uint32_t id) { DismissNotification(id); };
 #endif
@@ -8565,13 +7910,19 @@ std::unique_ptr<Widget> Surface::BuildRoot(SurfaceState s, const DrawContext& dc
         }
         if (notifs.empty()) {
             auto empty = std::make_unique<Custom>();
-            empty->fixedHeight = 96.0f * dc.scale;
+            empty->fixedHeight = 150.0f * dc.scale;
             empty->paint = [](DrawContext& d, D2D1_RECT_F b) {
-                const float sc = d.scale;
-                DrawIcon(d, L"@bell", IconBox((b.left + b.right) * 0.5f, b.top + 28.0f * sc, 26.0f * sc), d.muted, 0.5f);
-                d.Text(g_notifSupported.load() ? L"You're all caught up" : L"Notification access is off \x2014 allow it in Windows Settings > Privacy & security > Notifications",
-                       d.fSmall, D2D1::RectF(b.left + 12.0f * sc, b.top + 50.0f * sc, b.right - 12.0f * sc, b.bottom), d.muted, 0.7f,
-                       DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
+                const float sc = d.scale, cx = (b.left + b.right) * 0.5f, cy = b.top + 42.0f * sc;
+                d.card->SetOpacity(0.10f);
+                d.dc->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx, cy), 28.0f * sc, 28.0f * sc), d.card);
+                d.card->SetOpacity(1.0f);
+                DrawIcon(d, L"@bell", IconBox(cx, cy, 26.0f * sc), d.muted, 0.8f);
+                const bool ok = g_notifSupported.load();
+                d.Text(ok ? L"You're all caught up" : L"Notification access is off", d.fTitle,
+                       D2D1::RectF(b.left, b.top + 80.0f * sc, b.right, b.top + 102.0f * sc), d.text, 0.92f, DWRITE_TEXT_ALIGNMENT_CENTER);
+                d.Text(ok ? L"New notifications will show up here" : L"Allow it in Settings > Privacy & security > Notifications",
+                       d.fSmall, D2D1::RectF(b.left + 8.0f * sc, b.top + 104.0f * sc, b.right - 8.0f * sc, b.top + 124.0f * sc),
+                       d.muted, 0.8f, DWRITE_TEXT_ALIGNMENT_CENTER);
             };
             p->Add(std::move(empty));
         }
@@ -8675,8 +8026,11 @@ LRESULT CALLBACK LlMouseProc(int code, WPARAM wParam, LPARAM lParam) {
         (wParam == WM_LBUTTONDOWN || wParam == WM_RBUTTONDOWN) &&
         NowSeconds() - g_dismissArmedAt.load() >= kDismissGraceSeconds) {
         auto* p = reinterpret_cast<MSLLHOOKSTRUCT*>(lParam);
-        RECT r;
-        if (g_hwnd && GetWindowRect(g_hwnd, &r) && !PtInRect(&r, p->pt))
+        AcquireSRWLockShared(&g_pillRectLock);
+        RECT r = g_pillRect;
+        ReleaseSRWLockShared(&g_pillRectLock);
+        InflateRect(&r, 6, 6);
+        if (g_hwnd && !PtInRect(&r, p->pt))
             PostMessageW(g_hwnd, WM_APP_DISMISS, 0, 0);
     }
     return CallNextHookEx(nullptr, code, wParam, lParam);
@@ -8687,6 +8041,10 @@ void RemoveDismissHook() { g_dismissActive = false; }
 
 // Volume-key capture: swallow VK_VOLUME_* so the composition-rendered Win11 OSD never shows.
 LRESULT CALLBACK LlKeyProc(int code, WPARAM wParam, LPARAM lParam) {
+    // Esc closes the open control center (observed only, never swallowed: the key still reaches the app).
+    if (code == HC_ACTION && g_dismissActive.load() && g_hwnd && wParam == WM_KEYDOWN &&
+        reinterpret_cast<KBDLLHOOKSTRUCT*>(lParam)->vkCode == VK_ESCAPE)
+        PostMessageW(g_hwnd, WM_APP_DISMISS, 0, 0);
     if (code == HC_ACTION && g_captureVolKeys.load() && g_hwnd) {
         auto* k = reinterpret_cast<KBDLLHOOKSTRUCT*>(lParam);
         if (k->vkCode == VK_VOLUME_UP || k->vkCode == VK_VOLUME_DOWN || k->vkCode == VK_VOLUME_MUTE) {
@@ -8936,6 +8294,98 @@ class ShelfDropTarget : public IDropTarget {
 };
 ShelfDropTarget g_shelfDrop;
 
+// ---------------------------------------------------------------------------
+// Motion design
+// ---------------------------------------------------------------------------
+// Every size morph picks one spring recipe (response = seconds per undamped oscillation, damping
+// fraction 1 = no overshoot). Width and height always share the recipe, so the panel keeps its
+// proportions while it morphs -- one fluid shape, like Siri's orb, rather than two axes racing.
+enum class Motion { Bloom, Open, Peek, Close };
+struct MotionSpring { float response, damping; };
+MotionSpring MotionRecipe(Motion m, bool bouncy) {
+    if (!bouncy) return {0.36f, 1.0f};                       // "Bouncy animation" off: smooth glide, no overshoot
+    switch (m) {
+        case Motion::Bloom: return {0.62f, 0.70f};          // startup: slow, soft bloom with one settle
+        case Motion::Open:  return {0.50f, 0.76f};          // into the control center: ~4% overshoot
+        case Motion::Peek:  return {0.42f, 0.82f};          // hover peek / banners: quick, light pop
+        case Motion::Close: return {0.34f, 0.96f};          // tuck-in: firm, practically no bounce
+    }
+    return {0.42f, 0.85f};
+}
+
+// Siri-style light: an animated multicolor rim (blue, violet, pink, orange) that flares up while the
+// island opens and then fades out. Triggered at startup and on every open of the control center.
+struct SiriGlow {
+    double start = -100.0, hold = 0.45;
+    static constexpr double kRise = 0.14, kFade = 0.75;
+    void Trigger(double now, double holdSeconds) { start = now; hold = holdSeconds; }
+    float Intensity(double now) const {
+        const double t = now - start;
+        if (t < 0.0 || t > hold + kFade) return 0.0f;
+        auto smooth = [](double x) { x = x < 0.0 ? 0.0 : (x > 1.0 ? 1.0 : x); return x * x * (3.0 - 2.0 * x); };
+        return (float)(smooth(t / kRise) * (1.0 - smooth((t - hold) / kFade)));
+    }
+    bool Animating(double now) const { return now - start <= hold + kFade; }
+};
+
+static void DrawSiriGlow(ID2D1RenderTarget* rt, const D2D1_ROUNDED_RECT& rr, float intensity, double now, float scale) {
+    if (!rt || intensity <= 0.001f) return;
+    const D2D1_RECT_F R = rr.rect;
+    const float w = R.right - R.left, h = R.bottom - R.top;
+    if (w < 4.0f || h < 4.0f) return;
+    static const D2D1_GRADIENT_STOP kStops[] = {
+        {0.00f, {0.04f, 0.52f, 1.00f, 1.0f}},   // blue
+        {0.30f, {0.69f, 0.36f, 1.00f, 1.0f}},   // violet
+        {0.55f, {1.00f, 0.25f, 0.48f, 1.0f}},   // pink
+        {0.78f, {1.00f, 0.60f, 0.18f, 1.0f}},   // orange
+        {1.00f, {0.22f, 0.78f, 1.00f, 1.0f}},   // cyan
+    };
+    ComPtr<ID2D1GradientStopCollection> stops;
+    if (FAILED(rt->CreateGradientStopCollection(kStops, ARRAYSIZE(kStops), D2D1_GAMMA_2_2, D2D1_EXTEND_MODE_MIRROR, &stops)) || !stops)
+        return;
+    // The gradient axis rotates around the panel center, so the colors sweep around the rim.
+    const float cx = (R.left + R.right) * 0.5f, cy = (R.top + R.bottom) * 0.5f;
+    const float reach = std::max(w, h) * 0.55f;
+    const float a = (float)std::fmod(now * 2.4, 6.2831853);
+    D2D1_LINEAR_GRADIENT_BRUSH_PROPERTIES gp{};
+    gp.startPoint = D2D1::Point2F(cx + std::cos(a) * reach, cy + std::sin(a) * reach);
+    gp.endPoint = D2D1::Point2F(cx - std::cos(a) * reach, cy - std::sin(a) * reach);
+    ComPtr<ID2D1LinearGradientBrush> br;
+    if (FAILED(rt->CreateLinearGradientBrush(gp, stops.Get(), &br)) || !br) return;
+    // Soft outer bloom (wide, faint strokes) -> crisp colored rim -> faint inner light.
+    struct Ring { float offset, width, alpha; };
+    static const Ring kRings[] = {
+        {9.0f, 14.0f, 0.10f}, {5.5f, 9.0f, 0.16f}, {2.5f, 5.0f, 0.30f}, {0.6f, 2.0f, 0.90f}, {-3.0f, 5.0f, 0.18f}};
+    const float breathe = 0.88f + 0.12f * std::sin((float)now * 7.0f);
+    for (const Ring& ring : kRings) {
+        const float g = ring.offset * scale;
+        const float rad = std::max(0.0f, rr.radiusX + g);
+        const D2D1_ROUNDED_RECT o = D2D1::RoundedRect(D2D1::RectF(R.left - g, R.top - g, R.right + g, R.bottom + g), rad, rad);
+        br->SetOpacity(Clamp(ring.alpha * intensity * breathe, 0.0f, 1.0f));
+        rt->DrawRoundedRectangle(o, br.Get(), ring.width * scale);
+    }
+}
+
+// Camera (green) and microphone (orange) in-use dots, pulsing, centered at the top of the panel.
+static void DrawPrivacyDots(ID2D1RenderTarget* rt, const D2D1_RECT_F& panelR, float scale, double now) {
+    const bool cam = g_camActive.load(), mic = g_micActive.load();
+    const int count = (cam ? 1 : 0) + (mic ? 1 : 0);
+    if (!rt || count == 0) return;
+    const float pr = 2.5f * scale, gap = 11.0f * scale;
+    const float py = panelR.top + 5.5f * scale;
+    float px = (panelR.left + panelR.right) * 0.5f - (count - 1) * gap * 0.5f;
+    const float pulse = 0.55f + 0.45f * std::sin((float)now * 4.0f);
+    const D2D1_COLOR_F cols[2] = {D2D1::ColorF(0.2f, 0.85f, 0.35f, pulse), D2D1::ColorF(1.0f, 0.6f, 0.1f, pulse)};
+    const bool on[2] = {cam, mic};
+    for (int i = 0; i < 2; ++i) {
+        if (!on[i]) continue;
+        ComPtr<ID2D1SolidColorBrush> bb;
+        rt->CreateSolidColorBrush(cols[i], &bb);
+        if (bb) rt->FillEllipse(D2D1::Ellipse(D2D1::Point2F(px, py), pr, pr), bb.Get());
+        px += gap;
+    }
+}
+
 DWORD WINAPI RenderThreadProc(void*) {
     SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     HRESULT hrCo = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
@@ -8950,7 +8400,7 @@ DWORD WINAPI RenderThreadProc(void*) {
 
     HWND hwnd = CreateWindowExW(
         WS_EX_LAYERED | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TRANSPARENT,
-        kWindowClass, L"Island Command Center", WS_POPUP, 0, 0, 360, 96,
+        kWindowClass, L"Flux Island", WS_POPUP, 0, 0, 360, 96,
         nullptr, nullptr, wc.hInstance, nullptr);
     if (!hwnd) { Wh_Log(L"Window creation failed."); if (SUCCEEDED(hrCo)) CoUninitialize(); return 0; }
     g_hwnd = hwnd;
@@ -8976,14 +8426,27 @@ DWORD WINAPI RenderThreadProc(void*) {
 
     BackdropBlurHost blurHost;  // real blur-behind companion; lazy-inits on the first blurred style
 
+    // Panel size springs (device pixels). Rest thresholds are sub-pixel: the last fraction of a pixel
+    // is snapped instead of animating an invisible tail at 60 fps.
     SpringValue wSpring, hSpring;
-    wSpring.Reset(180.0f);
-    hSpring.Reset(40.0f);
+    for (SpringValue* sp : {&wSpring, &hSpring}) { sp->restX = 0.25f; sp->restV = 4.0f; }
+    // Startup: the island appears as a small glowing bead and blooms open (Siri-style).
+    constexpr float kBeadSize = 30.0f;
+    wSpring.Reset(kBeadSize);
+    hSpring.Reset(kBeadSize);
+    const double startedAt = NowSeconds();
+    const double introUntil = startedAt + 1.2;            // startup fade-in window
+    Motion motion = Motion::Bloom;                        // spring recipe of the current morph
+    double motionStart = startedAt;                       // when the current morph began
+    float morphFromW = kBeadSize, morphFromH = kBeadSize; // panel size when it began
+    SiriGlow glow;
+    glow.Trigger(startedAt, 0.95);
     auto prevFrame = std::chrono::steady_clock::now();
     double nextVolPoll = 0.0;
     bool hiRes = false;                                   // 1ms timer resolution raised only while active
+    bool wasActive = false;                               // previous iteration ran the 60fps loop
     auto nextDeadline = std::chrono::steady_clock::now();  // absolute 60fps pacing deadline
-    float morphStartH = 40.0f;                             // panel height at the current morph's start
+    D2D1_RECT_F lastDrawRect{};                           // stage area painted last frame (dirty-rect union)
 
     while (WaitForSingleObject(g_stopEvent, 0) == WAIT_TIMEOUT) {
         MSG msg = {};
@@ -9064,14 +8527,14 @@ DWORD WINAPI RenderThreadProc(void*) {
 
         const bool wantHidden = autoHidden;
 
-        static float hideT = 0.0f;        // 0 = fully visible, 1 = fully hidden
+        static float hideT = 1.0f;        // 0 = fully visible, 1 = fully hidden (starts hidden: startup bloom fades in)
         static double hideTickAt = -1.0;
         {
             const float target = wantHidden ? 1.0f : 0.0f;
             const float dt = hideTickAt < 0.0 ? (1.0f / 60.0f)
                                               : static_cast<float>(std::min(now - hideTickAt, 0.1));
             hideTickAt = now;
-            hideT += (target - hideT) * (1.0f - std::exp(-dt / 0.12f));  // ~300-400ms fade
+            hideT += (target - hideT) * (1.0f - std::exp(-dt / (now < introUntil ? 0.09f : 0.12f)));  // ~300ms fade
             if (std::fabs(hideT - target) < 0.004f) hideT = target;
         }
         const bool hideAnimating = wantHidden ? (hideT < 0.996f) : (hideT > 0.004f);
@@ -9119,52 +8582,55 @@ DWORD WINAPI RenderThreadProc(void*) {
         bool dataChanged = surface.RebuildIfDataChanged(dc);  // e.g. notif list changed while Open
         if (dataChanged) g_layoutDirty = true;
 
-        // Target-LOCK + content-fade clock. Re-measure the content size only on a real change
-        // (state transition / data refresh) or when SETTLED, then FREEZE it for the whole morph —
-        // per-frame re-measure (dynamic Expanded height, Open's MaxOpenHeight clamp) is what
-        // re-aimed the spring mid-flight and made the size non-monotonic/choppy. On a state
-        // transition, record the start height so content fades in as the panel grows (otherwise the
-        // new state's big content would flash clipped inside the still-small pill — the "hitch").
+        // Target-LOCK. Re-measure the content size only on a real change (state transition / data
+        // refresh) or when SETTLED, then FREEZE it for the whole morph -- re-aiming the spring
+        // mid-flight made the size non-monotonic and choppy.
         bool settledNow = wSpring.AtRest() && hSpring.AtRest();
         if (stateChanged || dataChanged || settledNow) {
             D2D1_SIZE_F m = surface.MeasureContent(dc);
-            if (stateChanged)      morphStartH = hSpring.value;  // fade content in over the grow
-            else if (dataChanged)  morphStartH = m.height;       // resize only, no content fade
+            if (stateChanged || dataChanged) {
+                const bool grows = m.width * m.height > wSpring.value * hSpring.value + 1.0f;
+                if (stateChanged && surface.state == SurfaceState::Open) motion = Motion::Open;
+                else motion = grows ? Motion::Peek : Motion::Close;
+                motionStart = now;
+                // A data refresh only resizes: the content is already visible, so no fade.
+                morphFromW = stateChanged ? wSpring.value : m.width;
+                morphFromH = stateChanged ? hSpring.value : m.height;
+                if (stateChanged && surface.state == SurfaceState::Open && s.siriGlow) glow.Trigger(now, 0.45);
+            }
             surface.SetLocked(m);
         }
         wSpring.target = surface.LockedW();
         hSpring.target = surface.LockedH();
 
         auto frame = std::chrono::steady_clock::now();
-        float dt = Clamp(std::chrono::duration<float>(frame - prevFrame).count(), 0.001f, 0.033f);
+        float dt = Clamp(std::chrono::duration<float>(frame - prevFrame).count(), 0.001f, 0.05f);
         prevFrame = frame;
-        // A morph begins right after an idle sleep, so this first dt spans the whole idle gap
-        // (~100ms). Feeding that to a stiff spring makes it lurch most of the way in ONE step — an
-        // instant, hitchy morph. Begin every transition with a normal 60fps step instead.
-        if (stateChanged) dt = 1.0f / 60.0f;
-        // iPhone-style motion: GROWING uses an under-damped spring (zeta ~0.64 -> ~7% overshoot, the
-        // Dynamic Island "pop"); SHRINKING uses a firmer one (zeta ~0.84, nearly no bounce) so the
-        // collapse tucks in cleanly. Direction is latched when the target changes, so the overshoot
-        // itself (value > target) isn't mistaken for a shrink. Bounce off = the old critically damped glide.
-        static float lastWTarget = -1.0f, lastHTarget = -1.0f;
-        static bool growW = true, growH = true;
-        if (wSpring.target != lastWTarget) { growW = wSpring.target >= lastWTarget; lastWTarget = wSpring.target; }
-        if (hSpring.target != lastHTarget) { growH = hSpring.target >= lastHTarget; lastHTarget = hSpring.target; }
-        if (s.springBounce) {
-            wSpring.Step(dt, 320.0f, growW ? 23.0f : 30.0f);
-            hSpring.Step(dt, 320.0f, growH ? 23.0f : 30.0f);
-        } else {
-            wSpring.Step(dt, 250.0f, 32.0f);
-            hSpring.Step(dt, 250.0f, 32.0f);
+        // A morph begins right after an idle sleep (up to 250 ms), so this first dt would span the
+        // whole idle gap and the spring would jump most of the way in ONE frame -- a visible hitch.
+        // Every animation therefore starts with a normal 60fps step.
+        if (stateChanged || !wasActive) dt = 1.0f / 60.0f;
+        {
+            const MotionSpring ms = MotionRecipe(motion, s.springBounce);
+            wSpring.StepResponse(dt, ms.response, ms.damping);
+            hSpring.StepResponse(dt, ms.response, ms.damping);
         }
 
-        // Content-fade progress: 0 at the panel's morph-start size -> 1 at its locked target. Kept
-        // low early so the incoming content isn't drawn (clipped) while the panel is still small.
-        float span = surface.LockedH() - morphStartH;
-        float t01 = (std::fabs(span) < 1.0f) ? 1.0f
-                    : Clamp((hSpring.value - morphStartH) / span, 0.0f, 1.0f);
-        float tb = Clamp((t01 - 0.28f) / 0.72f, 0.0f, 1.0f);
-        float contentAlpha = tb * tb * (3.0f - 2.0f * tb);  // smoothstep, delayed
+        // Content fade-in: driven by how far the panel has travelled from its morph-start size to its
+        // target (the slower axis wins), so new content never shows clipped inside a still-small
+        // panel; capped in time so it can never stay hidden. The outgoing content fades out on its
+        // own short clock (Surface::OutgoingAlpha) -- a cross-fade instead of a hard cut.
+        auto axisProgress = [](float v, float from, float to) {
+            const float span = to - from;
+            return std::fabs(span) < 1.0f ? 1.0f : Clamp((v - from) / span, 0.0f, 1.0f);
+        };
+        float t01 = std::min(axisProgress(wSpring.value, morphFromW, wSpring.target),
+                             axisProgress(hSpring.value, morphFromH, hSpring.target));
+        t01 = std::max(t01, (float)Clamp((now - motionStart) / 0.55, 0.0, 1.0));
+        const float tb = Clamp((t01 - 0.30f) / 0.55f, 0.0f, 1.0f);
+        const float contentAlpha = tb * tb * (3.0f - 2.0f * tb);  // smoothstep, delayed
+        const float outgoingAlpha = surface.OutgoingAlpha(now);
+        const float glowI = glow.Intensity(now);
 
         // Ease the displayed volume toward the real level so the popup bar animates (not static).
         static float volDisplay = -1.0f;
@@ -9240,7 +8706,8 @@ DWORD WINAPI RenderThreadProc(void*) {
         // they do NOT force the compositor into the 60 FPS animation loop.
         bool active = widgetAnimating || sizeAnimating || surface.IsCapturing() ||
                       mediaLive || privacyLive || inputActive || volAnimating ||
-                      stateMixAnimating || g_themeEngine.Animating() || hideAnimating || hoverGlowAnimating;
+                      stateMixAnimating || g_themeEngine.Animating() || hideAnimating || hoverGlowAnimating ||
+                      glow.Animating(now) || outgoingAlpha > 0.0f || contentAlpha < 1.0f;
         const uint64_t hwGeneration = g_hwGeneration.load(std::memory_order_acquire);
         const bool hwStim = !wantHidden && hwGeneration != lastHwGeneration;
         bool needsRender = firstFrame || active || themeStim || g_layoutDirty.load() ||
@@ -9257,48 +8724,64 @@ DWORD WINAPI RenderThreadProc(void*) {
             // being cut outright, which previously made the blur disappear instantly while the
             // panel/text kept fading -- a visible seam between "background" and "foreground".
             g_backdropBlurLive = blurHost.Prepare(s.backdropEnabled, resolvedBackdrop, hwnd);
-            D2D1_RECT_F inner;
-            const float headroom = s.springBounce ? 1.12f : 1.0f;  // room for spring overshoot
-            int tgtW = (int)std::ceil(wSpring.target * headroom) + (s.springBounce ? 4 : 0);
-            int tgtH = (int)std::ceil(hSpring.target * headroom) + (s.springBounce ? 4 : 0);
-            bool settled = wSpring.AtRest() && hSpring.AtRest();
-            if (renderer.BeginFrame(s, resolvedBackdrop, cw, ch, tgtW, tgtH, settled, scale, themeT, inner)) {
-                DrawContext pdc = renderer.MakeContext(scale, now);  // brushes valid post-BindDC
-                pdc.cursor = dc.cursor;  // carry the frame's cursor for hover-state painting
-                pdc.themeT = themeT;     // lets widgets pick on-fill / rim colors
-                pdc.artBmp = renderer.ArtBitmap(mediaNow.art.gen, mediaNow.art.w, mediaNow.art.h, mediaNow.art.bgra);
-                BindGlyphFormats(surface, renderer.GlyphFormat());
-                // The gliding panel: animating size, TOP-anchored and horizontally centered inside
-                // the fixed window (`inner`). Only this rounded rect (and the content reveal) move;
-                // the window and the content's layout origin stay put -> no clock jitter.
-                float aw = std::min((float)cw, W(inner)), ah = std::min((float)ch, H(inner));
-                float panelLeft = std::floor((inner.left + inner.right - aw) * 0.5f + 0.5f);
-                D2D1_RECT_F panelR = D2D1::RectF(panelLeft, inner.top, panelLeft + aw, inner.top + ah);
-                // Publish the visible panel's screen rect for next frame's hover test (and, under
-                // the lock, for the luminance sampler thread) -- and, same pattern, the mini
-                // volume element's screen-space hotspot (empty when not Collapsed).
-                { RECT wr; GetWindowRect(hwnd, &wr);
-                  RECT pr = { wr.left + (LONG)panelR.left, wr.top + (LONG)panelR.top,
-                              wr.left + (LONG)panelR.right, wr.top + (LONG)panelR.bottom };
-                  AcquireSRWLockExclusive(&g_pillRectLock);
-                  g_pillRect = pr;
-                  ReleaseSRWLockExclusive(&g_pillRectLock);
-                  D2D1_RECT_F hs = surface.VolumeHotspot();
-                  if (W(hs) > 0.0f && H(hs) > 0.0f) {
-                      g_volumeHotspotRect = { wr.left + (LONG)hs.left, wr.top + (LONG)hs.top,
-                                              wr.left + (LONG)hs.right, wr.top + (LONG)hs.bottom };
-                  } else {
-                      g_volumeHotspotRect = RECT{};
-                  } }
-                float panelRadius = std::min(H(panelR) * 0.5f, 28.0f * scale);  // iOS-size corners (capsule when collapsed)
-                // Keep the real-blur companion clipped to this exact panel rect (it animates too),
-                // and fade its opacity in lockstep with the main window's temp-hide alpha.
-                if (g_backdropBlurLive) {
-                    blurHost.SyncGeometry(hwnd, panelR, panelRadius);
-                    blurHost.SetOpacity(1.0f - hideT);
-                }
+            // Fixed stage: the largest panel (plus spring overshoot) + the shadow/glow margin.
+            const float padX = kRenderPadX * scale, padY = kRenderPadY * scale;
+            const float maxPanelW = 460.0f * scale, maxPanelH = surface.MaxPossibleHeight(dc);
+            const int stageW = (int)std::ceil(maxPanelW * 1.08f + 2.0f * padX);
+            const int stageH = (int)std::ceil(maxPanelH * 1.10f + 2.0f * padY);
+            if (renderer.SetStage(s, stageW, stageH)) {
+                const D2D1_RECT_F inner = D2D1::RectF(padX, padY, stageW - padX, stageH - padY);
+                // Anchor a (w x h) box inside the stage the way the island is docked: top edge for the
+                // top positions (bottom edge for bottom-center), left/right edge for the corners.
+                auto anchored = [&](float w, float h) {
+                    w = std::min(w, W(inner)); h = std::min(h, H(inner));
+                    float left = std::floor((inner.left + inner.right - w) * 0.5f + 0.5f);
+                    if (s.position == Position::TopLeft) left = inner.left;
+                    if (s.position == Position::TopRight) left = std::floor(inner.right - w);
+                    const float top = s.position == Position::BottomCenter ? std::floor(inner.bottom - h) : inner.top;
+                    return D2D1::RectF(left, top, left + w, top + h);
+                };
+                const D2D1_RECT_F panelR = anchored((float)cw, (float)ch);
+                const D2D1_RECT_F contentR = anchored(surface.LockedW(), surface.LockedH());
+                const POINT org = renderer.StageOrigin();
+                // Publish the visible panel's screen rect for next frame's hover test, the input
+                // thread's outside-click test and the luminance sampler -- and the mini volume
+                // element's screen-space hotspot (empty when not Collapsed).
                 {
-                    D2D1_ROUNDED_RECT rr = D2D1::RoundedRect(panelR, panelRadius, panelRadius);
+                    const RECT pr = {org.x + (LONG)panelR.left, org.y + (LONG)panelR.top,
+                                     org.x + (LONG)panelR.right, org.y + (LONG)panelR.bottom};
+                    AcquireSRWLockExclusive(&g_pillRectLock);
+                    g_pillRect = pr;
+                    ReleaseSRWLockExclusive(&g_pillRectLock);
+                    const D2D1_RECT_F hs = surface.VolumeHotspot();
+                    g_volumeHotspotRect = (W(hs) > 0.0f && H(hs) > 0.0f)
+                        ? RECT{org.x + (LONG)hs.left, org.y + (LONG)hs.top, org.x + (LONG)hs.right, org.y + (LONG)hs.bottom}
+                        : RECT{};
+                }
+                // Repaint only what changed: last frame's footprint + this frame's (panel + shadow/glow).
+                const float margin = 22.0f * scale;
+                const D2D1_RECT_F drawR = D2D1::RectF(panelR.left - margin, panelR.top - margin,
+                                                      panelR.right + margin, panelR.bottom + margin);
+                const D2D1_RECT_F dirty = W(lastDrawRect) > 0.0f
+                    ? D2D1::RectF(std::min(drawR.left, lastDrawRect.left), std::min(drawR.top, lastDrawRect.top),
+                                  std::max(drawR.right, lastDrawRect.right), std::max(drawR.bottom, lastDrawRect.bottom))
+                    : drawR;
+                if (renderer.BeginFrame(resolvedBackdrop, themeT, dirty)) {
+                    lastDrawRect = drawR;
+                    DrawContext pdc = renderer.MakeContext(scale, now);  // brushes valid post-BindDC
+                    pdc.cursor = dc.cursor;  // carry the frame's cursor for hover-state painting
+                    pdc.themeT = themeT;     // lets widgets pick on-fill / rim colors
+                    pdc.artBmp = renderer.ArtBitmap(mediaNow.art.gen, mediaNow.art.w, mediaNow.art.h, mediaNow.art.bgra);
+                    BindGlyphFormats(surface, renderer.GlyphFormat());
+                    const float panelRadius = std::min(H(panelR) * 0.5f, 28.0f * scale);  // iOS corners (capsule when collapsed)
+                    // Keep the real-blur companion clipped to this exact panel rect (it animates too),
+                    // and fade its opacity in lockstep with the main window's temp-hide alpha.
+                    if (g_backdropBlurLive) {
+                        const RECT stageScr = {org.x, org.y, org.x + stageW, org.y + stageH};
+                        blurHost.SyncGeometry(hwnd, stageScr, panelR, panelRadius);
+                        blurHost.SetOpacity(1.0f - hideT);
+                    }
+                    const D2D1_ROUNDED_RECT rr = D2D1::RoundedRect(panelR, panelRadius, panelRadius);
                     if (s.liquidGlass) {
                         DrawLiquidShadow(pdc.dc, rr, themeT, scale);
                         pdc.dc->FillRoundedRectangle(rr, pdc.panel);
@@ -9308,57 +8791,37 @@ DWORD WINAPI RenderThreadProc(void*) {
                         DrawGlossyIslandHighlight(pdc.dc, rr);
                         DrawIosRim(pdc.dc, rr, themeT);
                     }
-                }
-                surface.Layout(pdc, inner);
-                // Content is clipped to the animating panel and (during a morph) faded in through an
-                // opacity LAYER, so the incoming content never shows at full alpha while clipped in
-                // the small pill; at rest a plain clip is used (cheaper).
-                ID2D1Layer* clyr = contentAlpha < 0.995f ? renderer.EnsureContentLayer() : nullptr;
-                if (clyr) {
-                    if (s.springBounce) {
-                        // Dynamic Island content transition: scales up from ~90% as it fades in.
-                        const float cs = 0.90f + 0.10f * contentAlpha;
-                        pdc.dc->SetTransform(D2D1::Matrix3x2F::Scale(cs, cs,
-                            D2D1::Point2F((panelR.left + panelR.right) * 0.5f, (panelR.top + panelR.bottom) * 0.5f)));
+                    if (glowI > 0.0f && s.siriGlow) DrawSiriGlow(pdc.dc, rr, glowI, now, scale);
+                    surface.Layout(pdc, contentR);
+                    // Content is clipped to the animating panel. During a morph the old content fades
+                    // (and shrinks a little) out while the new content scales up from 94% as it fades
+                    // in, both through an opacity layer; at rest a plain clip is used (cheaper).
+                    const D2D1_POINT_2F pc = D2D1::Point2F((panelR.left + panelR.right) * 0.5f, (panelR.top + panelR.bottom) * 0.5f);
+                    auto paintLayer = [&](float alpha, float scl, bool outgoing) {
+                        ID2D1Layer* lyr = renderer.EnsureContentLayer();
+                        if (!lyr) return;
+                        if (s.springBounce) pdc.dc->SetTransform(D2D1::Matrix3x2F::Scale(scl, scl, pc));
+                        pdc.dc->PushLayer(D2D1::LayerParameters(panelR, nullptr, D2D1_ANTIALIAS_MODE_PER_PRIMITIVE,
+                                                                D2D1::Matrix3x2F::Identity(), alpha), lyr);
+                        if (outgoing) surface.PaintOutgoing(pdc); else surface.Paint(pdc);
+                        pdc.dc->PopLayer();
+                        pdc.dc->SetTransform(D2D1::Matrix3x2F::Identity());
+                    };
+                    if (outgoingAlpha > 0.0f) paintLayer(outgoingAlpha, 1.0f - 0.05f * (1.0f - outgoingAlpha), true);
+                    if (contentAlpha < 0.995f) {
+                        if (contentAlpha > 0.0f) paintLayer(contentAlpha, 0.94f + 0.06f * contentAlpha, false);
+                    } else {
+                        pdc.dc->PushAxisAlignedClip(panelR, D2D1_ANTIALIAS_MODE_ALIASED);
+                        surface.Paint(pdc);
+                        pdc.dc->PopAxisAlignedClip();
                     }
-                    pdc.dc->PushLayer(D2D1::LayerParameters(panelR, nullptr,
-                        D2D1_ANTIALIAS_MODE_PER_PRIMITIVE, D2D1::Matrix3x2F::Identity(),
-                        contentAlpha), clyr);
-                    surface.Paint(pdc);
-                    pdc.dc->PopLayer();
-                    pdc.dc->SetTransform(D2D1::Matrix3x2F::Identity());
-                } else {
-                    pdc.dc->PushAxisAlignedClip(panelR, D2D1_ANTIALIAS_MODE_ALIASED);
-                    surface.Paint(pdc);
-                    pdc.dc->PopAxisAlignedClip();
+                    DrawPrivacyDots(pdc.dc, panelR, scale, now);
+                    renderer.EndFrame(s, 1.0f - hideT);
+                    firstFrame = false;
                 }
-                // Privacy dots (camera = green, mic = orange), pulsing, centered at the top of the panel.
-                {
-                    bool cam = g_camActive.load(), mic = g_micActive.load();
-                    int count = (cam ? 1 : 0) + (mic ? 1 : 0);
-                    if (count > 0) {
-                        float pr = 2.5f * scale, gap = 11.0f * scale;
-                        float cxD = (panelR.left + panelR.right) * 0.5f;
-                        float py = panelR.top + 5.5f * scale;
-                        float px = cxD - (count - 1) * gap * 0.5f;
-                        float pulse = 0.55f + 0.45f * sinf((float)now * 4.0f);
-                        if (cam) {
-                            ComPtr<ID2D1SolidColorBrush> bb;
-                            pdc.dc->CreateSolidColorBrush(D2D1::ColorF(0.2f, 0.85f, 0.35f, pulse), &bb);
-                            if (bb) pdc.dc->FillEllipse(D2D1::Ellipse(D2D1::Point2F(px, py), pr, pr), bb.Get());
-                            px += gap;
-                        }
-                        if (mic) {
-                            ComPtr<ID2D1SolidColorBrush> bb;
-                            pdc.dc->CreateSolidColorBrush(D2D1::ColorF(1.0f, 0.6f, 0.1f, pulse), &bb);
-                            if (bb) pdc.dc->FillEllipse(D2D1::Ellipse(D2D1::Point2F(px, py), pr, pr), bb.Get());
-                        }
-                    }
-                }
-                renderer.EndFrame(s, 1.0f - hideT);
-                firstFrame = false;
             }
         }
+        surface.DropOutgoingIfDone(now);
 
         // Click-through policy. Forced non-interactive the instant a temp-hide gesture starts
         // (not gated on the fade finishing) so whatever's underneath is clickable right away.
@@ -9370,6 +8833,7 @@ DWORD WINAPI RenderThreadProc(void*) {
         // deadline (paint time is absorbed into the budget, not added on top) — this removes the
         // ~15.6ms quantization / duplicate frames that made the morph steppy. Idle -> drop the
         // resolution (power) and poll slowly for hover/clock.
+        wasActive = active;
         if (active) {
             if (!hiRes) { timeBeginPeriod(1); hiRes = true; }
             nextDeadline += std::chrono::microseconds(16667);
@@ -9380,10 +8844,14 @@ DWORD WINAPI RenderThreadProc(void*) {
         } else {
             if (hiRes) { timeEndPeriod(1); hiRes = false; }
             nextDeadline = std::chrono::steady_clock::now();
-            // Hidden/idle: wake only 4 times per second for the reveal hotspot and
-            // other state checks. Active animations still use the exact same 60 FPS
-            // pacing above, so animation smoothness is unchanged.
-            WaitForSingleObject(g_stopEvent, 250);
+            // Idle: sleep until a message arrives (click, wheel, data nudge) or the next poll. Near the
+            // island the cursor is polled at ~30 Hz so hover-to-expand reacts at once; elsewhere 4x/s
+            // (reveal hotspot, clock) keeps the idle cost negligible.
+            const POINT so = renderer.StageOrigin();
+            const D2D1_SIZE_F ss = renderer.StageSize();
+            const RECT stageScr = {so.x, so.y, so.x + (LONG)ss.width, so.y + (LONG)ss.height};
+            const bool nearIsland = PtInRect(&stageScr, curForHide) != FALSE;
+            MsgWaitForMultipleObjects(1, &g_stopEvent, FALSE, nearIsland && !wantHidden ? 33 : 250, QS_ALLINPUT);
         }
     }
 
@@ -9393,15 +8861,7 @@ DWORD WINAPI RenderThreadProc(void*) {
     blurHost.Shutdown();
     renderer.Shutdown();
     if (g_hwnd) { RevokeDragDrop(g_hwnd); DestroyWindow(g_hwnd); g_hwnd = nullptr; }
-    // Both window classes above are registered against GetModuleHandleW(nullptr) -- the HOST
-    // PROCESS's stable exe module -- while their WNDPROCs (OverlayWndProc / BlurHostWndProc)
-    // live inside THIS mod DLL. Windhawk can unload+reload the mod in-place (e.g. saving an
-    // Advanced-tab change like the process include/exclude list) without the host process ever
-    // exiting, so leaving these registered would make the next Wh_ModInit's RegisterClassExW
-    // silently no-op against the stale entry (ERROR_CLASS_ALREADY_EXISTS, ignored) and bind a
-    // fresh window to a WNDPROC pointer that now lives in freed memory -- the island then
-    // crashes or never reappears until the whole host process is relaunched by hand. Unregister
-    // both here, now that every window of each class is destroyed, so the next load starts clean.
+    // Every window of both classes is destroyed now; unregister them so a restart starts clean.
     UnregisterClassW(kWindowClass, GetModuleHandleW(nullptr));
     UnregisterClassW(kBlurWindowClass, GetModuleHandleW(nullptr));
     if (SUCCEEDED(hrOle)) OleUninitialize();
@@ -9424,229 +8884,66 @@ void BindGlyphFormats(Surface& surface, IDWriteTextFormat* glyph) {
 }  // namespace
 
 // ---------------------------------------------------------------------------
-// Thread lifecycle + tool-mod harness
+// Thread lifecycle (driven by wWinMain in main.cpp)
 // ---------------------------------------------------------------------------
 namespace {
+struct WorkerThread { HANDLE* handle; LPTHREAD_START_ROUTINE proc; };
+// Every worker thread, in start order. Start and stop both walk this one table.
+const WorkerThread kWorkers[] = {
+    {&g_renderThread, RenderThreadProc},     {&g_brightThread, BrightnessThreadProc},
+    {&g_mediaThread, MediaThreadProc},       {&g_audioThread, AudioThreadProc},
+    {&g_appAudioThread, AppAudioThreadProc}, {&g_powerThread, PowerThreadProc},
+    {&g_focusThread, FocusOverlayThreadProc}, {&g_hardwareThread, HardwareThreadProc},
+    {&g_privacyThread, PrivacyThreadProc},   {&g_lumThread, LuminanceThreadProc},
+    {&g_watchThread, WatchThreadProc},       {&g_inputHookThread, InputHookThreadProc},
+#if ICC_HAS_NOTIFICATION_LISTENER
+    {&g_notifThread, NotificationThreadProc},
+#endif
+};
 bool StartThreads() {
     g_stopEvent = CreateEventW(nullptr, TRUE, FALSE, nullptr);
     if (!g_stopEvent) return false;
-    g_brightEvent = CreateEventW(nullptr, FALSE, FALSE, nullptr);     // auto-reset
-    g_calRefreshEvent = CreateEventW(nullptr, FALSE, FALSE, nullptr); // auto-reset
-    g_renderThread = CreateThread(nullptr, 0, RenderThreadProc, nullptr, 0, nullptr);
-    g_brightThread = CreateThread(nullptr, 0, BrightnessThreadProc, nullptr, 0, nullptr);
-    g_calThread = CreateThread(nullptr, 0, CalendarThreadProc, nullptr, 0, nullptr);
-    g_mediaThread = CreateThread(nullptr, 0, MediaThreadProc, nullptr, 0, nullptr);
+    g_brightEvent = CreateEventW(nullptr, FALSE, FALSE, nullptr);   // auto-reset
     g_appAudioWake = CreateEventW(nullptr, FALSE, FALSE, nullptr);  // auto-reset
-    g_audioThread = CreateThread(nullptr, 0, AudioThreadProc, nullptr, 0, nullptr);
-    g_appAudioThread = CreateThread(nullptr, 0, AppAudioThreadProc, nullptr, 0, nullptr);
-    g_powerThread = CreateThread(nullptr, 0, PowerThreadProc, nullptr, 0, nullptr);
-    g_focusThread = CreateThread(nullptr, 0, FocusOverlayThreadProc, nullptr, 0, nullptr);
-    g_hardwareThread = CreateThread(nullptr, 0, HardwareThreadProc, nullptr, 0, nullptr);
-    g_privacyThread = CreateThread(nullptr, 0, PrivacyThreadProc, nullptr, 0, nullptr);
-    g_weatherThread = CreateThread(nullptr, 0, WeatherThreadProc, nullptr, 0, nullptr);
-    g_lumThread = CreateThread(nullptr, 0, LuminanceThreadProc, nullptr, 0, nullptr);
-    g_watchThread = CreateThread(nullptr, 0, WatchThreadProc, nullptr, 0, nullptr);
-    g_inputHookThread = CreateThread(nullptr, 0, InputHookThreadProc, nullptr, 0, nullptr);
-#if ICC_HAS_NOTIFICATION_LISTENER
-    g_notifThread = CreateThread(nullptr, 0, NotificationThreadProc, nullptr, 0, nullptr);
-#endif
+    for (const WorkerThread& w : kWorkers) *w.handle = CreateThread(nullptr, 0, w.proc, nullptr, 0, nullptr);
     return g_renderThread != nullptr;
 }
 void StopThreads() {
     if (g_stopEvent) SetEvent(g_stopEvent);
     if (g_brightEvent) SetEvent(g_brightEvent);
-    if (g_calRefreshEvent) SetEvent(g_calRefreshEvent);
     if (g_appAudioWake) SetEvent(g_appAudioWake);
-    if (g_inputHookTid) PostThreadMessageW(g_inputHookTid, WM_QUIT, 0, 0);  // unblock GetMessage
-    HANDLE handles[] = {g_renderThread, g_notifThread, g_brightThread, g_calThread, g_mediaThread, g_audioThread, g_appAudioThread, g_powerThread, g_focusThread, g_hardwareThread, g_privacyThread, g_weatherThread, g_lumThread, g_watchThread, g_inputHookThread};
-    for (HANDLE h : handles) if (h) WaitForSingleObject(h, 4000);
+    for (int i = 0; i < 300 && g_inputHookThread; ++i) {  // retry until the hook thread has a message queue
+        if (g_inputHookTid && PostThreadMessageW(g_inputHookTid, WM_QUIT, 0, 0)) break;
+        if (WaitForSingleObject(g_inputHookThread, 10) == WAIT_OBJECT_0) break;
+    }
+    for (const WorkerThread& w : kWorkers) if (*w.handle) WaitForSingleObject(*w.handle, 4000);
     g_volume.Shutdown();  // unregister the device-change callback now that the render thread (its only caller) has stopped
-    for (HANDLE* h : {&g_renderThread, &g_notifThread, &g_brightThread, &g_calThread, &g_mediaThread, &g_audioThread, &g_appAudioThread, &g_powerThread, &g_focusThread, &g_hardwareThread, &g_privacyThread, &g_weatherThread, &g_lumThread, &g_watchThread, &g_inputHookThread})
-        if (*h) { CloseHandle(*h); *h = nullptr; }
+    for (const WorkerThread& w : kWorkers) if (*w.handle) { CloseHandle(*w.handle); *w.handle = nullptr; }
     g_inputHookTid = 0;
-    if (g_brightEvent) { CloseHandle(g_brightEvent); g_brightEvent = nullptr; }
-    if (g_calRefreshEvent) { CloseHandle(g_calRefreshEvent); g_calRefreshEvent = nullptr; }
-    if (g_appAudioWake) { CloseHandle(g_appAudioWake); g_appAudioWake = nullptr; }
-    if (g_stopEvent) { CloseHandle(g_stopEvent); g_stopEvent = nullptr; }
+    for (HANDLE* e : {&g_brightEvent, &g_appAudioWake, &g_stopEvent})
+        if (*e) { CloseHandle(*e); *e = nullptr; }
 }
 }  // namespace
 
-// Standard Windhawk mod entry points. The mod is injected (by @include) into
-// the dedicated island-host.exe process, where it runs the overlay directly.
-BOOL WhTool_ModInit() {
+BOOL Flux_Start() {
     LoadSettings();
     if (!StartThreads()) { StopThreads(); return FALSE; }
     g_layoutDirty = true;
-    Wh_Log(L"Improved Dynamic Island initialized.");
+    Wh_Log(L"Flux Island started.");
     return TRUE;
 }
 
-void WhTool_ModSettingsChanged() {
+void Flux_ReloadSettings() {
     LoadSettings();
     g_layoutDirty = true;
     g_brightRebind = true;
     if (g_brightEvent) SetEvent(g_brightEvent);
-    if (g_calRefreshEvent) SetEvent(g_calRefreshEvent);
 }
 
-void WhTool_ModUninit() { StopThreads(); Wh_Log(L"Improved Dynamic Island unloaded."); }
-
-
-// --- Windhawk Tool Mod Boilerplate (Do not modify) ---
-////////////////////////////////////////////////////////////////////////////////
-// Windhawk tool mod implementation for mods which don't need to inject to other
-// processes or hook other functions.
-//
-// The mod will load and run in a dedicated windhawk.exe process.
-//
-// * WhTool_ModInit
-// * WhTool_ModSettingsChanged
-// * WhTool_ModUninit
-
-bool g_isToolModProcessLauncher;
-HANDLE g_toolModProcessMutex;
-
-void WINAPI EntryPoint_Hook() {
-    Wh_Log(L">");
-    ExitThread(0);
-}
-
-BOOL Wh_ModInit() {
-    DWORD sessionId;
-    if (ProcessIdToSessionId(GetCurrentProcessId(), &sessionId) && sessionId == 0) {
-        return FALSE;
-    }
-
-    bool isExcluded = false;
-    bool isToolModProcess = false;
-    bool isCurrentToolModProcess = false;
-    int argc;
-    LPWSTR* argv = CommandLineToArgvW(GetCommandLine(), &argc);
-    if (!argv) {
-        Wh_Log(L"CommandLineToArgvW failed");
-        return FALSE;
-    }
-
-    for (int i = 1; i < argc; i++) {
-        if (wcscmp(argv[i], L"-service") == 0 ||
-            wcscmp(argv[i], L"-service-start") == 0 ||
-            wcscmp(argv[i], L"-service-stop") == 0) {
-            isExcluded = true;
-            break;
-        }
-    }
-
-    for (int i = 1; i < argc - 1; i++) {
-        if (wcscmp(argv[i], L"-tool-mod") == 0) {
-            isToolModProcess = true;
-            if (wcscmp(argv[i + 1], WH_MOD_ID) == 0) {
-                isCurrentToolModProcess = true;
-            }
-            break;
-        }
-    }
-
-    LocalFree(argv);
-    if (isExcluded) {
-        return FALSE;
-    }
-
-    if (isCurrentToolModProcess) {
-        g_toolModProcessMutex = CreateMutex(nullptr, TRUE, L"windhawk-tool-mod_" WH_MOD_ID);
-        if (!g_toolModProcessMutex) {
-            Wh_Log(L"CreateMutex failed");
-            ExitProcess(1);
-        }
-        if (GetLastError() == ERROR_ALREADY_EXISTS) {
-            Wh_Log(L"Tool mod already running (%s)", WH_MOD_ID);
-            ExitProcess(1);
-        }
-        if (!WhTool_ModInit()) {
-            ExitProcess(1);
-        }
-
-        IMAGE_DOS_HEADER* dosHeader = (IMAGE_DOS_HEADER*)GetModuleHandle(nullptr);
-        IMAGE_NT_HEADERS* ntHeaders =
-            (IMAGE_NT_HEADERS*)((BYTE*)dosHeader + dosHeader->e_lfanew);
-        DWORD entryPointRVA = ntHeaders->OptionalHeader.AddressOfEntryPoint;
-        void* entryPoint = (BYTE*)dosHeader + entryPointRVA;
-        Wh_SetFunctionHook(entryPoint, (void*)EntryPoint_Hook, nullptr);
-        return TRUE;
-    }
-
-    if (isToolModProcess) {
-        return FALSE;
-    }
-
-    g_isToolModProcessLauncher = true;
-    return TRUE;
-}
-
-void Wh_ModAfterInit() {
-    if (!g_isToolModProcessLauncher) {
-        return;
-    }
-
-    WCHAR currentProcessPath[MAX_PATH];
-    switch (GetModuleFileName(nullptr, currentProcessPath, ARRAYSIZE(currentProcessPath))) {
-        case 0:
-        case ARRAYSIZE(currentProcessPath):
-            Wh_Log(L"GetModuleFileName failed");
-            return;
-    }
-
-    WCHAR commandLine[MAX_PATH + 2 +
-        (sizeof(L" -tool-mod \"" WH_MOD_ID "\"") / sizeof(WCHAR)) - 1];
-    swprintf_s(commandLine, L"\"%s\" -tool-mod \"%s\"", currentProcessPath, WH_MOD_ID);
-
-    HMODULE kernelModule = GetModuleHandle(L"kernelbase.dll");
-    if (!kernelModule) {
-        kernelModule = GetModuleHandle(L"kernel32.dll");
-        if (!kernelModule) {
-            Wh_Log(L"No kernelbase.dll/kernel32.dll");
-            return;
-        }
-    }
-
-    using CreateProcessInternalW_t = BOOL(WINAPI*)(
-        HANDLE, LPCWSTR, LPWSTR, LPSECURITY_ATTRIBUTES, LPSECURITY_ATTRIBUTES,
-        WINBOOL, DWORD, LPVOID, LPCWSTR, LPSTARTUPINFO, LPPROCESS_INFORMATION,
-        PHANDLE);
-
-    CreateProcessInternalW_t pCreateProcessInternalW =
-        (CreateProcessInternalW_t)GetProcAddress(kernelModule, "CreateProcessInternalW");
-    if (!pCreateProcessInternalW) {
-        Wh_Log(L"No CreateProcessInternalW");
-        return;
-    }
-
-    STARTUPINFO si{
-        .cb = sizeof(STARTUPINFO),
-        .dwFlags = STARTF_FORCEOFFFEEDBACK,
-    };
-    PROCESS_INFORMATION pi;
-    if (!pCreateProcessInternalW(nullptr, currentProcessPath, commandLine,
-            nullptr, nullptr, FALSE, NORMAL_PRIORITY_CLASS, nullptr, nullptr,
-            &si, &pi, nullptr)) {
-        Wh_Log(L"CreateProcess failed");
-        return;
-    }
-
-    CloseHandle(pi.hProcess);
-    CloseHandle(pi.hThread);
-}
-
-void Wh_ModSettingsChanged() {
-    if (g_isToolModProcessLauncher) {
-        return;
-    }
-    WhTool_ModSettingsChanged();
-}
-
-void Wh_ModUninit() {
-    if (g_isToolModProcessLauncher) {
-        return;
-    }
-    WhTool_ModUninit();
-    ExitProcess(0);
+void Flux_Stop() {
+    StopThreads();
+    // The glass-prompt window class is registered lazily (glassprompt::Run); the render and focus threads
+    // unregister their own classes on exit.
+    UnregisterClassW(L"FluxIsland.GlassPrompt", GetModuleHandleW(nullptr));
+    Wh_Log(L"Flux Island stopped.");
 }

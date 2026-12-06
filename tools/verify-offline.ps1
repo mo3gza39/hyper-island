@@ -14,7 +14,7 @@ $badStr = @('wttr.in', 'WinHttpOpen') | Where-Object { $ascii.Contains($_) -or $
 if ($badDeps -or $badSyms -or $badStr) { Write-Error "Networking traces found: $badDeps $badSyms $badStr"; exit 1 }
 Write-Host 'OK: no networking DLLs/symbols/strings in the image.'
 if ($AddFirewallBlock) {   # belt and braces, needs admin
-  New-NetFirewallRule -DisplayName 'HyperIslandApp - block all outbound' -Program (Resolve-Path $Exe).Path `
+  New-NetFirewallRule -DisplayName 'FluxIsland - block all outbound' -Program (Resolve-Path $Exe).Path `
     -Direction Outbound -Action Block -Profile Any | Out-Null
   Write-Host 'Outbound firewall block rule added.'
 }

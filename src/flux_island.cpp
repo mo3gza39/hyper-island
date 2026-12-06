@@ -7456,7 +7456,7 @@ class Surface {
     static constexpr double kOutgoingSeconds = 0.16;
     float OutgoingAlpha(double now) const {
         if (!outgoing_) return 0.0f;
-        const float t = (float)Clamp((now - outgoingSince_) / kOutgoingSeconds, 0.0, 1.0);
+        const float t = Clamp((float)((now - outgoingSince_) / kOutgoingSeconds), 0.0f, 1.0f);
         return 1.0f - t * t * (3.0f - 2.0f * t);
     }
     void PaintOutgoing(DrawContext& dc) { if (outgoing_) outgoing_->Paint(dc); }
@@ -8612,7 +8612,7 @@ DWORD WINAPI RenderThreadProc(void*) {
         };
         float t01 = std::min(axisProgress(wSpring.value, morphFromW, wSpring.target),
                              axisProgress(hSpring.value, morphFromH, hSpring.target));
-        t01 = std::max(t01, (float)Clamp((now - motionStart) / 0.55, 0.0, 1.0));
+        t01 = std::max(t01, Clamp((float)((now - motionStart) / 0.55), 0.0f, 1.0f));
         const float tb = Clamp((t01 - 0.30f) / 0.55f, 0.0f, 1.0f);
         const float contentAlpha = tb * tb * (3.0f - 2.0f * tb);  // smoothstep, delayed
         const float outgoingAlpha = surface.OutgoingAlpha(now);

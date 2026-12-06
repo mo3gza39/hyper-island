@@ -4836,20 +4836,6 @@ struct QuickActions : Widget {
         }
     }
 };
-        for (int i = 0; i < kTiles; ++i) {
-            const D2D1_RECT_F r = TileRect(i, s);
-            const bool hov = dc.CursorIn(r);
-            const bool micOff = (i == 4 && mic == 1);
-            const D2D1_ROUNDED_RECT rr = D2D1::RoundedRect(r, 14*s, 14*s);
-            if (micOff) dc.dc->FillRoundedRectangle(rr, dc.Tint(ios::Red, hov ? 0.36f : 0.28f));
-            else { dc.card->SetOpacity(hov ? 0.16f : 0.09f); dc.dc->FillRoundedRectangle(rr, dc.card); dc.card->SetOpacity(1.0f); }
-            const float cx = (r.left + r.right) * 0.5f;
-            DrawIcon(dc, tiles[i].icon, IconBox(cx, r.top + 20*s, 20*s), micOff ? dc.Tint(ios::Red) : dc.text, 0.95f);
-            dc.Text(tiles[i].label, dc.fSmall, D2D1::RectF(r.left, r.top + 34*s, r.right, r.bottom - 2*s),
-                    micOff ? dc.Tint(ios::Red) : dc.text, 0.85f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-        }
-    }
-};
 
 // Clipboard history (memory only). Tap an entry to copy it again.
 struct ClipboardList : Widget {
